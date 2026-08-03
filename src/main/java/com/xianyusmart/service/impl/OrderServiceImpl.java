@@ -458,7 +458,7 @@ public class OrderServiceImpl implements OrderService {
                 );
                 if (!result.isSuccess()) {
                     // 普通闲鱼账号没有鱼小铺权限时，仅对待发货发现切换到通用卖家接口。
-                    if ("NOT_SHIP".equals(queryCode) && isPermissionDenied(result)) {
+                    if ("ALL".equals(queryCode) && isPermissionDenied(result)) {
                         return queryStandardPendingOrders(accountId, cookieStr);
                     }
                     log.warn("[{}] order request failed for queryCode={}: {}", accountId, queryCode, result.getErrorMessage());
@@ -495,8 +495,12 @@ public class OrderServiceImpl implements OrderService {
     private List<Map<String, Object>> queryStandardPendingOrders(Long accountId, String cookieStr) {
         Map<String, Object> dataMap = new HashMap<>();
         dataMap.put("pageNumber", 1);
-        dataMap.put("orderStatus", "NOT_SHIP");
-        dataMap.put("offsetRow", 0);
+        dataMap.put("rowsPerPage", 30);
+        dataMap.put("offsetRow",0);
+        dataMap.put("orderStatus", "ALL");
+        dataMap.put("queryCode", "ALL");
+        dataMap.put("orderSearchParam", "{}");
+        //        dataMap.put("orderIds", "");
 
         Map<String, String> headers = new HashMap<>();
         headers.put("Origin", "https://h5.m.goofish.com");
@@ -515,7 +519,7 @@ public class OrderServiceImpl implements OrderService {
                 queryParams
         );
         if (!result.isSuccess()) {
-            log.warn("[{}] standard-seller pending-order request failed: {}", accountId, result.getErrorMessage());
+            log.warn("[{}] ordinary-seller pending-order request failed: {}", accountId, result.getErrorMessage());
             return List.of();
         }
 
@@ -526,7 +530,7 @@ public class OrderServiceImpl implements OrderService {
             String orderId = stringValue(item.get("bizOrderId"));
             String itemId = stringValue(item.get("auctionId"));
             // 接口筛选条件并非总会生效，必须以真实状态和关键 ID 二次校验。
-            if (isStandardPendingOrder(item) && hasText(orderId) && hasText(itemId)) {
+            if (hasText(orderId) && hasText(itemId)) {
                 orders.add(normalizeStandardPendingOrder(item));
             }
         }
@@ -557,9 +561,7 @@ public class OrderServiceImpl implements OrderService {
 
     private boolean isStandardPendingOrder(Map<String, Object> order) {
         String status = firstNonBlank(stringValue(order.get("orderStatus")), stringValue(order.get("status")));
-        if ("2".equals(status)) {
-            return true;
-        }
+
         String statusMessage = firstNonBlank(stringValue(order.get("orderStatusMsg")), stringValue(order.get("statusMsg")));
         return "待发货".equals(statusMessage) || "等待卖家发货".equals(statusMessage);
     }
