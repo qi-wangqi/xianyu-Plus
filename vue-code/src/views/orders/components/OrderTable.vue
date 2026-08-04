@@ -160,7 +160,7 @@ const runMenuAction = (event: MouseEvent, action: () => void) => {
 }
 
 const getStatusColor = (state: number) => {
-  return state === 1 ? '#168b49' : '#d83c32'
+  return state === 1 ? 'var(--xy-status-success)' : '#d83c32'
 }
 
 const getStatusBg = (state: number) => {
@@ -202,7 +202,7 @@ const getOrderDeliveryText = (order: DeliveryRecordItem) =>
 
 const getDeliveryColor = (state: number, deliveryStatus?: string) => {
   if (deliveryStatus === 'SKIPPED') return '#637085'
-  if (state === 1) return '#168b49'
+  if (state === 1) return 'var(--xy-status-success)'
   if (state === 0) return '#FF9F0A'
   return '#FF453A'
 }
@@ -215,7 +215,7 @@ const getDeliveryBg = (state: number, deliveryStatus?: string) => {
 }
 
 const getTradeStatusColor = (status?: string) => {
-  if (status === 'COMPLETED') return '#168b49'
+  if (status === 'COMPLETED') return 'var(--xy-status-success)'
   if (status === 'REFUNDING') return '#FF9F0A'
   if (status === 'REFUNDED') return '#637085'
   if (status === 'PENDING_PAYMENT' || status === 'PENDING_SHIPMENT') return '#FF9F0A'
@@ -308,7 +308,7 @@ const getConfirmText = (state: number) => {
 }
 
 const getConfirmColor = (state: number) => {
-  return state === 1 ? '#168b49' : '#637085'
+  return state === 1 ? 'var(--xy-status-success)' : '#637085'
 }
 
 const getConfirmBg = (state: number) => {
@@ -756,23 +756,6 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .overlay-fade-leave-to {
   opacity: 0;
 }
-.card-list,
-.table-container {
-  --c-bg: transparent;
-  --c-surface: rgba(255,255,255,0.55);
-  --c-surface-hover: rgba(255,255,255,0.72);
-  --c-border: rgba(255,255,255,0.75);
-  --c-border-strong: rgba(60,60,67,.12);
-  --c-text-1: #1c1c1e;
-  --c-text-2: #536179;
-  --c-text-3: #68778d;
-  --c-accent: #0A84FF;
-  --c-danger: #FF453A;
-  --c-success: #168b49;
-  --c-r-sm: 10px;
-  --c-r-md: 14px;
-  --c-ease: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
 
 .card-list {
   display: flex;
@@ -784,14 +767,12 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .order-card {
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--c-r-md);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--r);
   overflow: hidden;
-  transition: all var(--c-ease);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 4px rgba(0,0,0,0.06);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  transition: border-color var(--xy-transition), box-shadow var(--xy-transition);
+  box-shadow: var(--xy-shadow-sm);
 }
 
 .order-card__header {
@@ -799,13 +780,13 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   justify-content: space-between;
   align-items: center;
   padding: 10px 12px;
-  border-bottom: 0.5px solid var(--c-border-strong);
+  border-bottom: 1px solid var(--xy-border-soft);
 }
 
 .order-card__id {
   font-size: 12px;
   font-weight: 600;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   font-family: 'SF Mono', 'Menlo', monospace;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -847,18 +828,18 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-card__row svg {
   width: 13px;
   height: 13px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   flex-shrink: 0;
 }
 
 .order-card__label {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   flex-shrink: 0;
   min-width: 32px;
 }
 
 .order-card__value {
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -868,7 +849,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   display: flex;
   gap: 8px;
   padding: 8px 12px;
-  border-top: 0.5px solid var(--c-border-strong);
+  border-top: 1px solid var(--xy-border-soft);
 }
 
 .order-card__more-wrap {
@@ -886,10 +867,10 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   height: 32px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: var(--c-r-sm);
+  border-radius: var(--r-sm);
   border: 1px solid;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: border-color var(--xy-transition), background var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
   background: transparent;
 }
@@ -900,37 +881,33 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .order-card__action--copy {
-  color: var(--c-accent);
-  border-color: rgba(0, 122, 255, 0.2);
+  color: var(--xy-info);
+  border-color: rgba(45, 111, 206, .25);
 }
 
-@media (hover: hover) {
-  .order-card__action--copy:hover {
-    background: rgba(0, 122, 255, 0.06);
-  }
+.order-card__action--copy:hover {
+  background: var(--xy-info-soft);
 }
 
 .order-card__action--ship {
-  color: var(--c-success);
-  border-color: rgba(52, 199, 89, 0.2);
+  color: var(--xy-status-success);
+  border-color: rgba(22, 139, 73, .25);
 }
 
 .order-card__action--rule-delivery,
 .table__action--rule-delivery {
-  color: #b26a00;
-  border-color: rgba(255, 159, 10, .32);
-  background: rgba(255, 159, 10, .05);
+  color: var(--xy-status-warning);
+  border-color: rgba(164, 102, 0, .32);
+  background: var(--xy-status-warning-soft);
 }
 
-@media (hover: hover) {
-  .order-card__action--rule-delivery:hover,
-  .table__action--rule-delivery:hover { background: rgba(255, 159, 10, .12); }
+.order-card__action--rule-delivery:hover,
+.table__action--rule-delivery:hover {
+  background: rgba(164, 102, 0, .1);
 }
 
-@media (hover: hover) {
-  .order-card__action--ship:hover {
-    background: rgba(52, 199, 89, 0.06);
-  }
+.order-card__action--ship:hover {
+  background: var(--xy-status-success-soft);
 }
 
 .order-card__action--loading {
@@ -971,12 +948,10 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   padding: 12px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: #1c1c1e;
+  color: var(--xy-ink);
   letter-spacing: .4px;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  border-bottom: 1px solid rgba(60,60,67,.12);
+  background: var(--xy-surface-hover);
+  border-bottom: 1px solid var(--xy-border);
   white-space: nowrap;
   user-select: none;
 }
@@ -997,25 +972,23 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .table__tr {
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
 }
 
 .table__tr:not(:last-child) .table__td {
-  border-bottom: 0.5px solid var(--c-border-strong);
+  border-bottom: 1px solid var(--xy-border-soft);
 }
 
-@media (hover: hover) {
-  .table__tr:hover .table__td {
-    background: rgba(255,255,255,0.15);
-  }
+.table__tr:hover .table__td {
+  background: var(--xy-surface-hover);
 }
 
 .table__td {
   padding: 11px 14px;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   vertical-align: middle;
   background: transparent;
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
   line-height: 1.5;
 }
 
@@ -1041,7 +1014,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-id {
   font-size: 12.5px;
   font-family: 'SF Mono', 'Menlo', monospace;
-  color: #3c4d65;
+  color: var(--xy-muted);
   font-weight: 620;
   font-variant-numeric: tabular-nums;
 }
@@ -1059,7 +1032,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-title-cell__meta,
 .delivery-cell__method {
   overflow: hidden;
-  color: #607089;
+  color: var(--xy-muted);
   font-size: 11px;
   font-weight: 540;
   line-height: 1.45;
@@ -1076,7 +1049,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .order-title-cell__name {
   font-weight: 500;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1092,22 +1065,22 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .table__td-placeholder {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 .buyer-name {
   font-size: 13px;
-  color: var(--c-text-2);
+  color: var(--xy-muted);
 }
 
 .content-text {
   font-size: 12px;
-  color: var(--c-text-2);
+  color: var(--xy-muted);
 }
 
 .time-text {
   font-size: 12px;
-  color: var(--c-text-2);
+  color: var(--xy-muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1139,15 +1112,15 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   white-space: nowrap;
 }
 
-.status-chip--success { color: #147f43; background: #e3f8eb; }
-.status-chip--warning { color: #a46600; background: rgba(255, 159, 10, .16); }
-.status-chip--danger { color: #d83c32; background: rgba(255, 69, 58, .13); }
-.status-chip--muted { color: #667085; background: rgba(120, 120, 128, .12); }
+.status-chip--success { color: var(--xy-status-success); background: var(--xy-status-success-soft); }
+.status-chip--warning { color: var(--xy-status-warning); background: var(--xy-status-warning-soft); }
+.status-chip--danger { color: var(--xy-status-danger); background: var(--xy-status-danger-soft); }
+.status-chip--muted { color: var(--xy-status-muted); background: var(--xy-status-muted-soft); }
 
 .delivery-cell__reason {
   display: -webkit-box;
   overflow: hidden;
-  color: #d83c32;
+  color: var(--xy-status-danger);
   font-size: 11px;
   line-height: 1.35;
   text-overflow: ellipsis;
@@ -1155,8 +1128,8 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   -webkit-line-clamp: 2;
 }
 
-.delivery-cell__reason--success { color: #168b49; }
-.delivery-cell__reason--muted { color: #667085; }
+.delivery-cell__reason--success { color: var(--xy-status-success); }
+.delivery-cell__reason--muted { color: var(--xy-status-muted); }
 
 .automation-cell {
   gap: 6px;
@@ -1171,7 +1144,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .automation-cell__label {
   flex: 0 0 38px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   font-size: 11px;
 }
 
@@ -1183,7 +1156,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .fail-reason {
   display: block;
   font-size: 11px;
-  color: #ff3b30;
+  color: var(--xy-status-danger);
   margin-top: 2px;
   max-width: 120px;
   overflow: hidden;
@@ -1194,7 +1167,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-card__fail-reason {
   display: block;
   font-size: 11px;
-  color: #ff3b30;
+  color: var(--xy-status-danger);
   margin-top: 2px;
   max-width: 100%;
   overflow: hidden;
@@ -1209,14 +1182,14 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   font-size: 11px;
   font-weight: 500;
   border-radius: 4px;
-  color: #ff9500;
-  background: rgba(255, 149, 0, 0.1);
+  color: var(--xy-status-warning);
+  background: var(--xy-status-warning-soft);
   white-space: nowrap;
 }
 
 .order-card__sku {
   font-size: 11px;
-  color: #ff9500;
+  color: var(--xy-status-warning);
 }
 
 .table__action {
@@ -1228,12 +1201,12 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   padding: 0 10px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
-  border: 1px solid rgba(52, 199, 89, 0.2);
-  color: var(--c-success);
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(22, 139, 73, .25);
+  color: var(--xy-status-success);
   background: transparent;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: border-color var(--xy-transition), background var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1242,26 +1215,22 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   height: 13px;
 }
 
-@media (hover: hover) {
-  .table__action--ship:hover {
-    background: rgba(52, 199, 89, 0.06);
-  }
+.table__action--ship:hover {
+  background: var(--xy-status-success-soft);
 }
 
 .table__action--detail {
-  border-color: rgba(0, 122, 255, 0.2);
-  color: var(--c-accent);
+  border-color: rgba(45, 111, 206, .25);
+  color: var(--xy-info);
 }
 
-@media (hover: hover) {
-  .table__action--detail:hover {
-    background: rgba(0, 122, 255, 0.06);
-  }
+.table__action--detail:hover {
+  background: var(--xy-info-soft);
 }
 
 .order-card__action--detail {
-  color: var(--c-accent);
-  border-color: rgba(0, 122, 255, 0.2);
+  color: var(--xy-info);
+  border-color: rgba(45, 111, 206, .25);
   position: relative;
 }
 
@@ -1278,7 +1247,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   font-size: 11px;
   font-weight: 400;
   color: #fff;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(15, 23, 42, .9);
   border-radius: 4px;
   white-space: nowrap;
   pointer-events: none;
@@ -1293,10 +1262,8 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   transition-delay: 0.2s;
 }
 
-@media (hover: hover) {
-  .order-card__action--detail:hover {
-    background: rgba(0, 122, 255, 0.06);
-  }
+.order-card__action--detail:hover {
+  background: var(--xy-info-soft);
 }
 
 .table__action--loading {
@@ -1312,9 +1279,9 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .table__action--menu,
 .order-card__action--menu {
-  border-color: rgba(60,60,67,.15);
-  color: var(--c-text-2);
-  background: rgba(60,60,67,.05);
+  border-color: var(--xy-border);
+  color: var(--xy-muted);
+  background: var(--xy-surface-hover);
 }
 
 .order-action-caret {
@@ -1331,10 +1298,10 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   z-index: 30;
   width: 172px;
   padding: 6px;
-  border: 1px solid rgba(60,60,67,.14);
+  border: 1px solid var(--xy-border);
   border-radius: 10px;
-  background: rgba(255,255,255,.98);
-  box-shadow: 0 14px 28px rgba(30,42,60,.16);
+  background: var(--xy-surface);
+  box-shadow: var(--xy-shadow-md);
 }
 
 .order-action-menu--mobile {
@@ -1352,19 +1319,19 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #34445b;
+  color: var(--xy-ink);
   font-size: 12px;
   text-align: left;
   cursor: pointer;
 }
 
 .order-action-menu button:hover:not(:disabled) {
-  color: #332900;
-  background: rgba(255,191,0,.12);
+  color: var(--xy-amber-deep);
+  background: var(--xy-amber-soft);
 }
 
 .order-action-menu button:disabled {
-  color: #a6adb7;
+  color: var(--xy-text-faint);
   cursor: not-allowed;
 }
 
@@ -1376,7 +1343,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-action-menu__divider {
   height: 1px;
   margin: 5px 3px;
-  background: rgba(60,60,67,.11);
+  background: var(--xy-border-soft);
 }
 
 .action-menu-enter-active,
@@ -1392,14 +1359,14 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .table__action--flower,
 .order-card__action--flower {
-  border-color: rgba(244, 114, 182, .3);
-  color: #c02677;
-  background: rgba(244, 114, 182, .04);
+  border-color: rgba(192, 38, 119, .3);
+  color: var(--xy-status-flower);
+  background: var(--xy-status-flower-soft);
 }
 
-@media (hover: hover) {
-  .table__action--flower:hover:not(:disabled),
-  .order-card__action--flower:hover:not(:disabled) { background: rgba(244, 114, 182, .11); }
+.table__action--flower:hover:not(:disabled),
+.order-card__action--flower:hover:not(:disabled) {
+  background: rgba(192, 38, 119, .11);
 }
 
 .table__action:active {
@@ -1421,7 +1388,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   opacity: 0.35;
 }
 
@@ -1432,7 +1399,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .empty-state__text {
   font-size: 14px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 .card-list--loading,
@@ -1445,10 +1412,8 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .detail-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0,0,0,0.20);
+  background: rgba(15, 23, 42, .36);
   z-index: 950;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1459,12 +1424,10 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   width: 100%;
   max-width: 480px;
   max-height: 80vh;
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(40px) saturate(2);
-  -webkit-backdrop-filter: blur(40px) saturate(2);
-  border: 1px solid rgba(255,255,255,0.75);
-  border-radius: 20px;
-  box-shadow: 0 16px 48px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border-soft);
+  border-radius: 16px;
+  box-shadow: var(--xy-shadow-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1475,13 +1438,13 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   justify-content: space-between;
   align-items: center;
   padding: 16px 20px;
-  border-bottom: 0.5px solid var(--c-border-strong);
+  border-bottom: 1px solid var(--xy-border-soft);
 }
 
 .detail-dialog__title {
   font-size: 16px;
   font-weight: 600;
-  color: #1c1c1e;
+  color: var(--xy-ink);
   margin: 0;
 }
 
@@ -1492,15 +1455,15 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   align-items: center;
   justify-content: center;
   font-size: 20px;
-  color: #86868b;
+  color: var(--xy-text-faint);
   background: none;
   border: none;
   cursor: pointer;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
 }
 
 .detail-dialog__close:hover {
-  background: rgba(0, 0, 0, 0.04);
+  background: var(--xy-surface-hover);
 }
 
 .detail-dialog__body {
@@ -1517,15 +1480,15 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   justify-content: center;
   gap: 12px;
   padding: 40px 0;
-  color: #86868b;
+  color: var(--xy-text-faint);
   font-size: 13px;
 }
 
 .detail-dialog__spinner {
   width: 24px;
   height: 24px;
-  border: 2px solid rgba(0, 0, 0, 0.08);
-  border-top-color: #007aff;
+  border: 2px solid var(--xy-border);
+  border-top-color: var(--xy-status-info);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -1548,14 +1511,14 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .detail-dialog__label {
-  color: #86868b;
+  color: var(--xy-text-faint);
   min-width: 60px;
   flex-shrink: 0;
   line-height: 1.5;
 }
 
 .detail-dialog__value {
-  color: #1d1d1f;
+  color: var(--xy-ink);
   word-break: break-all;
   line-height: 1.5;
 }
@@ -1566,8 +1529,8 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .detail-dialog__sku {
-  color: #ff9500;
-  background: rgba(255, 149, 0, 0.08);
+  color: var(--xy-status-warning);
+  background: var(--xy-status-warning-soft);
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 12px;
@@ -1583,26 +1546,26 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .detail-dialog__tag--local {
-  color: #007aff;
-  background: rgba(0, 122, 255, 0.1);
+  color: var(--xy-status-info);
+  background: var(--xy-status-info-soft);
 }
 
 .detail-dialog__content {
   word-break: break-all;
   white-space: pre-wrap;
   font-size: 12px;
-  color: var(--c-text-secondary);
+  color: var(--xy-muted);
 }
 
 .detail-dialog__fail {
-  color: #ff3b30;
+  color: var(--xy-status-danger);
   font-size: 12px;
 }
 
 .order-timeline {
   margin-top: 20px;
   padding-top: 16px;
-  border-top: 1px solid rgba(60, 60, 67, 0.1);
+  border-top: 1px solid var(--xy-border-soft);
 }
 
 .order-timeline__header {
@@ -1614,14 +1577,14 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .order-timeline__header h4 {
   margin: 0;
-  color: #1c1c1e;
+  color: var(--xy-ink);
   font-size: 14px;
   font-weight: 650;
 }
 
 .order-timeline__header p {
   margin: 4px 0 0;
-  color: #86868b;
+  color: var(--xy-text-faint);
   font-size: 11px;
 }
 
@@ -1644,7 +1607,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   bottom: -1px;
   left: 7px;
   width: 1px;
-  background: rgba(60, 60, 67, 0.16);
+  background: var(--xy-border);
   content: '';
 }
 
@@ -1655,16 +1618,16 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   margin-top: 4px;
   border: 3px solid #fff;
   border-radius: 50%;
-  background: #8e8e93;
-  box-shadow: 0 0 0 1px rgba(60, 60, 67, 0.15);
+  background: var(--xy-status-muted);
+  box-shadow: 0 0 0 1px var(--xy-border);
 }
 
-.order-timeline__dot--success { background: #34c759; }
-.order-timeline__dot--pending { background: #ff9500; }
-.order-timeline__dot--failed { background: #ff3b30; }
-.order-timeline__dot--warning { background: #ff9500; }
-.order-timeline__dot--skipped { background: #8e8e93; }
-.order-timeline__dot--info { background: #007aff; }
+.order-timeline__dot--success { background: var(--xy-status-success); }
+.order-timeline__dot--pending { background: var(--xy-status-warning); }
+.order-timeline__dot--failed { background: var(--xy-status-danger); }
+.order-timeline__dot--warning { background: var(--xy-status-warning); }
+.order-timeline__dot--skipped { background: var(--xy-status-muted); }
+.order-timeline__dot--info { background: var(--xy-status-info); }
 
 .order-timeline__content {
   min-width: 0;
@@ -1679,7 +1642,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .order-timeline__title-row strong {
   overflow: hidden;
-  color: #1d1d1f;
+  color: var(--xy-ink);
   font-size: 13px;
   line-height: 1.45;
   text-overflow: ellipsis;
@@ -1694,16 +1657,16 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   line-height: 1.45;
 }
 
-.order-timeline__status--success { color: #16803b; background: rgba(52, 199, 89, 0.13); }
+.order-timeline__status--success { color: var(--xy-status-success); background: var(--xy-status-success-soft); }
 .order-timeline__status--pending,
-.order-timeline__status--warning { color: #b15c00; background: rgba(255, 149, 0, 0.14); }
-.order-timeline__status--failed { color: #d6302f; background: rgba(255, 59, 48, 0.12); }
-.order-timeline__status--skipped { color: #6e6e73; background: rgba(142, 142, 147, 0.13); }
-.order-timeline__status--info { color: #0066cf; background: rgba(0, 122, 255, 0.11); }
+.order-timeline__status--warning { color: var(--xy-status-warning); background: var(--xy-status-warning-soft); }
+.order-timeline__status--failed { color: var(--xy-status-danger); background: var(--xy-status-danger-soft); }
+.order-timeline__status--skipped { color: var(--xy-status-muted); background: var(--xy-status-muted-soft); }
+.order-timeline__status--info { color: var(--xy-status-info); background: var(--xy-status-info-soft); }
 
 .order-timeline__content p {
   margin: 3px 0 0;
-  color: #6e6e73;
+  color: var(--xy-status-muted);
   font-size: 12px;
   line-height: 1.5;
   word-break: break-word;
@@ -1717,7 +1680,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .order-timeline__meta time {
-  color: #98989d;
+  color: var(--xy-text-faint);
   font-size: 11px;
 }
 
@@ -1725,7 +1688,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   padding: 0;
   border: 0;
   background: transparent;
-  color: #007aff;
+  color: var(--xy-status-info);
   cursor: pointer;
   font-size: 11px;
 }
@@ -1737,7 +1700,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .order-timeline__loading,
 .order-timeline__empty {
   padding: 12px 0 4px 26px;
-  color: #86868b;
+  color: var(--xy-text-faint);
   font-size: 12px;
 }
 
@@ -1747,14 +1710,14 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 
 .detail-dialog__raw pre {
   font-size: 11px;
-  color: #6e6e73;
+  color: var(--xy-status-muted);
   white-space: pre-wrap;
   word-break: break-all;
 }
 
 .detail-dialog__empty {
   text-align: center;
-  color: #86868b;
+  color: var(--xy-text-faint);
   font-size: 13px;
   padding: 40px 0;
 }

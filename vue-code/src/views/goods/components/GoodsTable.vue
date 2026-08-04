@@ -281,26 +281,8 @@ const handleImgError = (e: Event) => {
 
 <style scoped>
 /* ============================================================
-   Shared Tokens
+   GoodsTable — 扁平化设计（统一使用 --xy-* 令牌）
    ============================================================ */
-.card-list,
-.table-container {
-  --c-bg: transparent;
-  --c-surface: rgba(255,255,255,0.55);
-  --c-surface-hover: rgba(255,255,255,0.72);
-  --c-border: rgba(255,255,255,0.75);
-  --c-border-strong: rgba(60,60,67,.12);
-  --c-text-1: #1c1c1e;
-  --c-text-2: rgba(28,28,30,.55);
-  --c-text-3: rgba(28,28,30,.55);
-  --c-accent: #0A84FF;
-  --c-danger: #FF453A;
-  --c-success: #30D158;
-  --c-price: #FF453A;
-  --c-r-sm: 10px;
-  --c-r-md: 14px;
-  --c-ease: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-}
 
 /* ============================================================
    Mobile Card View
@@ -316,21 +298,19 @@ const handleImgError = (e: Event) => {
 
 .goods-card {
   position: relative;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--c-r-md);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--r);
   overflow: hidden;
-  transition: all var(--c-ease);
-  box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 4px rgba(0,0,0,0.06);
+  transition: border-color var(--xy-transition), box-shadow var(--xy-transition);
+  box-shadow: var(--xy-shadow-sm);
   cursor: pointer;
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
 }
 
 @media (hover: hover) {
   .goods-card:hover {
-    box-shadow: 0 12px 40px rgba(0,0,0,0.14), 0 2px 6px rgba(0,0,0,0.08);
-    border-color: rgba(255,255,255,0.85);
+    box-shadow: var(--xy-shadow-md);
+    border-color: var(--xy-border);
   }
 }
 
@@ -358,7 +338,7 @@ const handleImgError = (e: Event) => {
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--c-accent);
+  accent-color: var(--xy-info);
   cursor: pointer;
 }
 
@@ -366,7 +346,7 @@ const handleImgError = (e: Event) => {
   position: relative;
   width: 100%;
   height: 220px;
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--xy-surface-hover);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -380,7 +360,7 @@ const handleImgError = (e: Event) => {
 }
 
 .goods-card__image-placeholder {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   opacity: 0.3;
 }
 
@@ -401,18 +381,14 @@ const handleImgError = (e: Event) => {
   z-index: 2;
 }
 
-/* 玻璃渐变悬浮层 */
+/* 渐变悬浮层（无模糊） */
 .goods-card__overlay {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
   z-index: 1;
-  backdrop-filter: blur(6px) saturate(1.4);
-  -webkit-backdrop-filter: blur(6px) saturate(1.4);
-  background: rgba(0, 0, 0, 0.15);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 30%);
+  background: linear-gradient(to top, rgba(0, 0, 0, .5), rgba(0, 0, 0, 0) 55%);
 }
 
 /* 渐变过渡区：标题区域 */
@@ -492,15 +468,13 @@ const handleImgError = (e: Event) => {
   padding: 0 8px;
   font-size: 11px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.15);
+  color: rgba(255, 255, 255, 0.85);
+  background: rgba(0, 0, 0, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 13px;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: background var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .goods-card__switch svg {
@@ -510,8 +484,8 @@ const handleImgError = (e: Event) => {
 
 .goods-card__switch--on {
   color: #fff;
-  background: rgba(52, 199, 89, 0.5);
-  border-color: rgba(52, 199, 89, 0.6);
+  background: rgba(52, 199, 89, 0.6);
+  border-color: rgba(52, 199, 89, 0.7);
 }
 
 /* 底部操作栏 */
@@ -519,7 +493,7 @@ const handleImgError = (e: Event) => {
   display: flex;
   gap: 8px;
   padding: 10px 12px;
-  border-top: 1px solid var(--c-border-strong);
+  border-top: 1px solid var(--xy-border-soft);
   background: transparent;
 }
 
@@ -532,10 +506,10 @@ const handleImgError = (e: Event) => {
   height: 32px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: var(--c-r-sm);
+  border-radius: var(--r-sm);
   border: 1px solid;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: border-color var(--xy-transition), background var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
   background: transparent;
 }
@@ -546,25 +520,21 @@ const handleImgError = (e: Event) => {
 }
 
 .goods-card__action--config {
-  color: var(--c-accent);
-  border-color: rgba(0, 122, 255, 0.2);
+  color: var(--xy-info);
+  border-color: rgba(45, 111, 206, .25);
 }
 
-@media (hover: hover) {
-  .goods-card__action--config:hover {
-    background: rgba(0, 122, 255, 0.06);
-  }
+.goods-card__action--config:hover {
+  background: var(--xy-info-soft);
 }
 
 .goods-card__action--delete {
-  color: var(--c-danger);
-  border-color: rgba(255, 59, 48, 0.2);
+  color: var(--xy-status-danger);
+  border-color: rgba(216, 60, 50, .25);
 }
 
-@media (hover: hover) {
-  .goods-card__action--delete:hover {
-    background: rgba(255, 59, 48, 0.06);
-  }
+.goods-card__action--delete:hover {
+  background: var(--xy-status-danger-soft);
 }
 
 .goods-card__action:active {
@@ -597,12 +567,10 @@ const handleImgError = (e: Event) => {
   padding: 12px 16px;
   font-size: 12px;
   font-weight: 600;
-  color: #1c1c1e;
+  color: var(--xy-ink);
   letter-spacing: .4px;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  border-bottom: 1px solid rgba(60,60,67,.12);
+  background: var(--xy-surface-hover);
+  border-bottom: 1px solid var(--xy-border);
   white-space: nowrap;
   user-select: none;
 }
@@ -617,25 +585,23 @@ const handleImgError = (e: Event) => {
 
 /* Table Body */
 .table__tr {
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
 }
 
 .table__tr:not(:last-child) .table__td {
-  border-bottom: 1px solid var(--c-border-strong);
+  border-bottom: 1px solid var(--xy-border-soft);
 }
 
-@media (hover: hover) {
-  .table__tr:hover .table__td {
-    background: rgba(0, 0, 0, 0.02);
-  }
+.table__tr:hover .table__td {
+  background: var(--xy-surface-hover);
 }
 
 .table__td {
   padding: 10px 16px;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   white-space: nowrap;
   background: transparent;
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
   line-height: 1.5;
 }
 
@@ -649,9 +615,9 @@ const handleImgError = (e: Event) => {
 .goods-thumb {
   width: 44px;
   height: 44px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.03);
+  background: var(--xy-surface-hover);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -662,17 +628,15 @@ const handleImgError = (e: Event) => {
   height: 100%;
   object-fit: cover;
   cursor: pointer;
-  transition: transform var(--c-ease);
+  transition: transform var(--xy-transition);
 }
 
-@media (hover: hover) {
-  .goods-thumb__img:hover {
-    transform: scale(1.08);
-  }
+.goods-thumb__img:hover {
+  transform: scale(1.08);
 }
 
 .goods-thumb__placeholder {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   opacity: 0.3;
 }
 
@@ -695,7 +659,7 @@ const handleImgError = (e: Event) => {
 
 .goods-title-cell__name {
   font-weight: 500;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -704,7 +668,7 @@ const handleImgError = (e: Event) => {
 
 .goods-title-cell__id {
   font-size: 11px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   font-family: 'SF Mono', 'Menlo', monospace;
 }
 
@@ -712,8 +676,8 @@ const handleImgError = (e: Event) => {
   width: fit-content;
   margin-top: 2px;
   padding: 2px 7px;
-  color: #0877d1;
-  background: rgba(10, 132, 255, 0.1);
+  color: var(--xy-info);
+  background: var(--xy-info-soft);
   border-radius: 10px;
   font-size: 11px;
   font-weight: 600;
@@ -742,13 +706,13 @@ const handleImgError = (e: Event) => {
   font-size: 10px;
   font-weight: 500;
   border-radius: 4px;
-  color: #ff9500;
-  background: rgba(255, 149, 0, 0.1);
+  color: var(--xy-status-warning);
+  background: var(--xy-status-warning-soft);
   white-space: nowrap;
 }
 
 .sku-count-tag--single {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   background: transparent;
   font-weight: 400;
 }
@@ -756,13 +720,11 @@ const handleImgError = (e: Event) => {
 .price-text {
   font-size: 14px;
   font-weight: 600;
-  color: var(--c-price);
+  color: var(--xy-price);
   font-variant-numeric: tabular-nums;
 }
 
 /* Status */
-.table__td--status {}
-
 .status-tag {
   display: inline-flex;
   align-items: center;
@@ -792,14 +754,14 @@ const handleImgError = (e: Event) => {
   width: 44px;
   height: 26px;
   border-radius: 13px;
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--xy-border);
   position: relative;
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
   display: block;
 }
 
 .toggle-btn--on .toggle-btn__track {
-  background: var(--c-success);
+  background: var(--xy-status-success);
 }
 
 .toggle-btn__thumb {
@@ -811,7 +773,7 @@ const handleImgError = (e: Event) => {
   position: absolute;
   top: 2px;
   left: 2px;
-  transition: transform var(--c-ease);
+  transition: transform var(--xy-transition);
 }
 
 .toggle-btn--on .toggle-btn__thumb {
@@ -832,10 +794,10 @@ const handleImgError = (e: Event) => {
   padding: 0 8px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   border: none;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: background var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
   background: transparent;
 }
@@ -846,43 +808,35 @@ const handleImgError = (e: Event) => {
 }
 
 .table__action--config {
-  color: var(--c-accent);
+  color: var(--xy-info);
 }
 
-@media (hover: hover) {
-  .table__action--config:hover {
-    background: rgba(0, 122, 255, 0.08);
-  }
+.table__action--config:hover {
+  background: var(--xy-info-soft);
 }
 
 .table__action--detail {
-  color: var(--c-success);
+  color: var(--xy-status-success);
 }
 
-@media (hover: hover) {
-  .table__action--detail:hover {
-    background: rgba(52, 199, 89, 0.08);
-  }
+.table__action--detail:hover {
+  background: var(--xy-status-success-soft);
 }
 
 .table__action--sync {
-  color: var(--c-accent);
+  color: var(--xy-info);
 }
 
-@media (hover: hover) {
-  .table__action--sync:hover {
-    background: rgba(0, 122, 255, 0.08);
-  }
+.table__action--sync:hover {
+  background: var(--xy-info-soft);
 }
 
 .table__action--delete {
-  color: var(--c-danger);
+  color: var(--xy-status-danger);
 }
 
-@media (hover: hover) {
-  .table__action--delete:hover {
-    background: rgba(255, 59, 48, 0.08);
-  }
+.table__action--delete:hover {
+  background: var(--xy-status-danger-soft);
 }
 
 .table__action:active {
@@ -907,7 +861,7 @@ const handleImgError = (e: Event) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   opacity: 0.35;
 }
 
@@ -918,7 +872,7 @@ const handleImgError = (e: Event) => {
 
 .empty-state__text {
   font-size: 14px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 /* ============================================================
@@ -973,13 +927,13 @@ const handleImgError = (e: Event) => {
   padding: 4px 10px;
   font-size: 12px;
   font-weight: 500;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   white-space: nowrap;
 }
 
 .delivery-type-tag--text {
-  color: var(--c-accent);
-  background: rgba(0, 122, 255, 0.08);
+  color: var(--xy-info);
+  background: var(--xy-info-soft);
 }
 
 .delivery-type-tag--kami {
@@ -988,7 +942,7 @@ const handleImgError = (e: Event) => {
 }
 
 .delivery-type-tag--off {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 .reply-mode-tags {
@@ -1009,7 +963,7 @@ const handleImgError = (e: Event) => {
 }
 
 .reply-mode-tag--ai {
-  color: #007aff;
+  color: var(--xy-status-info);
   background: rgba(0, 122, 255, 0.1);
 }
 
@@ -1029,7 +983,7 @@ const handleImgError = (e: Event) => {
 }
 
 .reply-mode-tag--off {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 .goods-card__mode-tag {
@@ -1043,7 +997,7 @@ const handleImgError = (e: Event) => {
 }
 
 .goods-card__mode-tag--ai {
-  color: #007aff;
+  color: var(--xy-status-info);
   background: rgba(0, 122, 255, 0.1);
 }
 
@@ -1079,8 +1033,8 @@ const handleImgError = (e: Event) => {
 }
 
 .goods-card__type-tag--text {
-  color: var(--c-accent);
-  background: rgba(0, 122, 255, 0.1);
+  color: var(--xy-info);
+  background: var(--xy-info-soft);
 }
 
 .goods-card__type-tag--kami {

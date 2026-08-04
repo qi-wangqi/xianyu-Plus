@@ -90,7 +90,7 @@ const handleImgError = (e: Event) => {
   --c-text-1: #1d1d1f;
   --c-text-2: #6e6e73;
   --c-text-3: #86868b;
-  --c-accent: #007aff;
+  --c-accent: var(--xy-status-info);
   --c-ease: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 

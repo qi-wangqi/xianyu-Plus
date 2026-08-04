@@ -322,8 +322,6 @@ const toggleAdvancedActions = () => {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.20);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -368,9 +366,7 @@ const toggleAdvancedActions = () => {
   justify-content: space-between;
   padding: 20px 24px;
   border-bottom: 0.5px solid rgba(60,60,67,.12);
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  background: #fff;
   flex-shrink: 0;
 }
 
@@ -665,7 +661,7 @@ const toggleAdvancedActions = () => {
 
 .renewal-status strong { font-size: 12px; }
 .renewal-status span, .renewal-status small { font-size: 11px; line-height: 1.5; }
-.renewal-status--success { color: #168b49; background: rgba(52,199,89,.10); }
+.renewal-status--success { color: var(--xy-status-success); background: rgba(52,199,89,.10); }
 .renewal-status--verification_required,
 .renewal-status--refresh_failed,
 .renewal-status--reconnect_failed { color: #c7352d; background: rgba(255,59,48,.09); }

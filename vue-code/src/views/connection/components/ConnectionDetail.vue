@@ -418,21 +418,7 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.detail-panel {
-  --c-bg: transparent;
-  --c-surface: #ffffff;
-  --c-border: rgba(0, 0, 0, 0.06);
-  --c-text-1: #1c1c1e;
-  --c-text-2: rgba(28,28,30,.55);
-  --c-text-3: rgba(28,28,30,.55);
-  --c-accent: #0A84FF;
-  --c-danger: #FF453A;
-  --c-success: #30D158;
-  --c-warning: #FF9F0A;
-  --c-r-sm: 8px;
-  --c-r-md: 12px;
-  --c-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
+/* ConnectionDetail — 扁平化设计（统一使用 --xy-* 令牌） */
 
 .status-card--neutral {
   border-color: rgba(142, 142, 147, .25);
@@ -492,7 +478,7 @@ onBeforeUnmount(() => {
   justify-content: center;
   height: 100%;
   gap: 12px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 .detail-empty__icon {
@@ -549,9 +535,7 @@ onBeforeUnmount(() => {
   padding: 14px;
   border-radius: 16px;
   border: 1px solid;
-  background: rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  background: var(--xy-surface);
   transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
@@ -587,12 +571,12 @@ onBeforeUnmount(() => {
 
 .status-card--success .status-card__icon {
   background: rgba(52, 199, 89, 0.2);
-  color: var(--c-success);
+  color: var(--xy-status-success);
 }
 
 .status-card--danger .status-card__icon {
   background: rgba(255, 59, 48, 0.2);
-  color: var(--c-danger);
+  color: var(--xy-status-danger);
 }
 
 .status-card__icon svg { width: 20px; height: 20px; }
@@ -609,25 +593,25 @@ onBeforeUnmount(() => {
 .status-card__title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   letter-spacing: -0.01em;
 }
 
 .status-card__desc {
   font-size: 11px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   line-height: 1.4;
 }
 
 .detail-account-name {
   font-size: 17px;
   font-weight: 600;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   margin-bottom: -8px;
 }
 
-.status-card--success .status-card__title { color: var(--c-success); }
-.status-card--danger .status-card__title { color: var(--c-danger); }
+.status-card--success .status-card__title { color: var(--xy-status-success); }
+.status-card--danger .status-card__title { color: var(--xy-status-danger); }
 
 .status-card .btn {
   flex-shrink: 0;
@@ -666,7 +650,7 @@ onBeforeUnmount(() => {
 .btn--small svg { width: 14px; height: 14px; }
 
 .btn--start {
-  background: var(--c-success);
+  background: var(--xy-status-success);
   color: white;
   box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3);
 }
@@ -679,7 +663,7 @@ onBeforeUnmount(() => {
 .btn--start:active { transform: scale(0.97); }
 
 .btn--stop {
-  background: var(--c-danger);
+  background: var(--xy-status-danger);
   color: white;
   box-shadow: 0 4px 12px rgba(255, 59, 48, 0.3);
 }
@@ -693,7 +677,7 @@ onBeforeUnmount(() => {
 
 .btn--ghost {
   background: rgba(0, 122, 255, 0.08);
-  color: var(--c-accent);
+  color: var(--xy-info);
   border-color: rgba(0, 122, 255, 0.2);
 }
 

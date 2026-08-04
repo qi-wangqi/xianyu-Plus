@@ -224,8 +224,6 @@ const handleClose = () => {
   bottom: 0;
   background: rgba(0,0,0,0.20);
   z-index: 999;
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 /* iOS Sheet 容器 */
@@ -235,9 +233,7 @@ const handleClose = () => {
   left: 50%;
   transform: translate(-50%, -50%);
   z-index: 1000;
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(40px) saturate(2);
-  -webkit-backdrop-filter: blur(40px) saturate(2);
+  background: #fff;
   border: 1px solid rgba(255,255,255,0.75);
   border-radius: 20px;
   box-shadow: 0 16px 48px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);

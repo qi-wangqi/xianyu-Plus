@@ -311,7 +311,7 @@ onUnmounted(() => {
 .layout-container { width: 100%; }
 .workspace { flex: 1; flex-direction: column; overflow: hidden; }
 
-.sidebar { width: 252px; flex: 0 0 252px; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #102a43, #081b31) !important; border-right: 0; }
+.sidebar { width: 252px; flex: 0 0 252px; display: flex; flex-direction: column; overflow: hidden; background: linear-gradient(180deg, #102a43, var(--xy-navy-950)) !important; border-right: 0; }
 .brand { width: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 11px; padding: 18px 17px; border: 0; border-bottom: 1px solid rgba(255,255,255,.1); background: transparent; color: #fff; text-align: left; }
 .brand__mark { width: 42px; height: 42px; display: grid; place-items: center; flex: 0 0 auto; }
 .brand__copy { display: flex; min-width: 0; flex-direction: column; gap: 2px; }

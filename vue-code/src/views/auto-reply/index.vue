@@ -518,7 +518,7 @@ select:focus, input:focus, textarea:focus { border-color: #6fa9fa; box-shadow: 0
 .rule-card { overflow: hidden; border: 1px solid #e2e9f2; border-radius: 14px; background: #fff; }
 .rule-card.fallback { border-color: #f8d777; background: linear-gradient(180deg, #fffcf2, #fff); }
 .rule-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 16px 16px 12px; }
-.rule-type { display: inline-block; margin-bottom: 4px; padding: 2px 7px; border-radius: 5px; background: #eaf3ff; color: #3678c7; font-size: 11px; font-weight: 700; }
+.rule-type { display: inline-block; margin-bottom: 4px; padding: 2px 7px; border-radius: 5px; background: var(--xy-blue-soft); color: #3678c7; font-size: 11px; font-weight: 700; }
 .fallback .rule-type { background: #fff0c8; color: #a86500; }
 .rule-card h3 { max-width: 240px; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .keyword-list { display: flex; flex-wrap: wrap; gap: 5px; max-width: 270px; }

@@ -131,12 +131,12 @@ watch(() => route.path, () => {
 :global(.sidebar) .nav-menu-section-title, :global(.drawer-menu) .nav-menu-section-title { margin-left: 20px; }
 :global(.sidebar) .nav-menu-item, :global(.drawer-menu) .nav-menu-item { margin: 2px 10px; border-radius: 8px; color: rgba(241, 246, 252, .96); font-weight: 650; }
 :global(.sidebar) .nav-menu-item:hover, :global(.drawer-menu) .nav-menu-item:hover { background: rgba(255, 255, 255, .08); color: #fff; }
-:global(.sidebar) .nav-menu-item--active, :global(.drawer-menu) .nav-menu-item--active { background: #FFDA44 !important; color: #172033; font-weight: 800; box-shadow: none; }
+:global(.sidebar) .nav-menu-item.nav-menu-item--active, :global(.drawer-menu) .nav-menu-item.nav-menu-item--active { background: var(--xy-amber); color: #172033; font-weight: 800; box-shadow: none; }
 :global(.sidebar) .nav-menu-group--active .nav-menu-group__trigger, :global(.drawer-menu) .nav-menu-group--active .nav-menu-group__trigger { background: rgba(255,255,255,.08); color: #fff; }
 :global(.sidebar) .nav-menu-submenu::before, :global(.drawer-menu) .nav-menu-submenu::before { background: rgba(255, 255, 255, .16); }
 :global(.sidebar) .nav-menu-submenu__item, :global(.drawer-menu) .nav-menu-submenu__item { color: rgba(225, 235, 247, .9); font-weight: 650; }
 :global(.sidebar) .nav-menu-submenu__item:hover, :global(.drawer-menu) .nav-menu-submenu__item:hover { background: rgba(255,255,255,.07); color: #fff; }
-:global(.sidebar) .nav-menu-submenu__item--active, :global(.drawer-menu) .nav-menu-submenu__item--active { background: rgba(255, 218, 68, .16); color: #FFDA44; font-weight: 800; }
+:global(.sidebar) .nav-menu-submenu__item--active, :global(.drawer-menu) .nav-menu-submenu__item--active { background: rgba(255, 218, 68, .16); color: var(--xy-amber); font-weight: 800; }
 
 .nav-menu-section-title { margin: 0 22px 7px; }
 
@@ -160,24 +160,24 @@ button.nav-menu-item { width: calc(100% - 24px); border: 0; background: transpar
 
 .nav-menu-item:hover {
   background: #f7f3e7;
-  color: #1f3556;
+  color: var(--xy-ink);
 }
 
-.nav-menu-item--active {
-  background: #fff0c4 !important;
-  color: #1f3556;
+.nav-menu-item.nav-menu-item--active {
+  background: #fff0c4;
+  color: var(--xy-ink);
   font-weight: 700;
 }
 
 .nav-menu-group__trigger span { flex: 1; }
 .nav-menu-group__chevron { width: 15px !important; height: 15px !important; margin: 0 !important; transition: transform .18s ease; }
 .nav-menu-group--open .nav-menu-group__chevron { transform: rotate(90deg); }
-.nav-menu-group--active .nav-menu-group__trigger { background: #fff7df; color: #1f3556; font-weight: 700; }
+.nav-menu-group--active .nav-menu-group__trigger { background: #fff7df; color: var(--xy-ink); font-weight: 700; }
 .nav-menu-submenu { position: relative; margin: 0 12px 4px 29px; padding: 2px 0 2px 15px; }
 .nav-menu-submenu::before { content: ''; position: absolute; top: 3px; bottom: 3px; left: 0; width: 1px; background: #e5dac0; }
 .nav-menu-submenu__item { position: relative; display: flex; align-items: center; min-height: 32px; padding: 0 9px; border-radius: 7px; color: #66758b; font-size: 13px; text-decoration: none; transition: background .18s ease, color .18s ease; }
-.nav-menu-submenu__item:hover { background: #faf6eb; color: #1f3556; }
-.nav-menu-submenu__item--active { background: #fff0c4; color: #1f3556; font-weight: 700; }
+.nav-menu-submenu__item:hover { background: #faf6eb; color: var(--xy-ink); }
+.nav-menu-submenu__item--active { background: #fff0c4; color: var(--xy-ink); font-weight: 700; }
 
 .nav-menu-divider {
   display: flex;

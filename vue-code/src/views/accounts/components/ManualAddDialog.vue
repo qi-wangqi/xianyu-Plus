@@ -96,8 +96,6 @@ const handleSubmit = async () => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -108,9 +106,7 @@ const handleSubmit = async () => {
 .modal {
   width: 360px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(30px);
-  -webkit-backdrop-filter: blur(30px);
+  background: #fff;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
   overflow: hidden;
   animation: scaleIn 0.2s ease;
@@ -215,7 +211,7 @@ const handleSubmit = async () => {
 }
 
 .modal-btn-primary {
-  color: #007aff;
+  color: var(--xy-status-info);
   font-weight: 500;
 }
 

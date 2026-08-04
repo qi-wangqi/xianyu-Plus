@@ -24,6 +24,43 @@
   --xy-info: #2d6fce;
   --xy-info-soft: #edf4ff;
 
+  /* 间距与过渡 */
+  --xy-space-1: 4px;
+  --xy-space-2: 8px;
+  --xy-space-3: 12px;
+  --xy-space-4: 16px;
+  --xy-space-5: 20px;
+  --xy-space-6: 24px;
+  --xy-transition: 0.2s ease;
+
+  /* 层次 */
+  --xy-shadow-sm: 0 1px 2px rgba(16, 24, 40, .05);
+  --xy-shadow-md: 0 4px 12px rgba(16, 24, 40, .07);
+  --xy-shadow-lg: 0 12px 32px rgba(16, 24, 40, .12);
+
+  /* 表面交互 */
+  --xy-surface-hover: #f5f7fb;
+
+  /* 弱化文本 */
+  --xy-text-faint: #98a3b3;
+
+  /* 业务状态色（订单/发货/评价/小红花等状态展示，与按钮语义色分开维护） */
+  --xy-status-success: #168b49;
+  --xy-status-success-soft: #e3f8eb;
+  --xy-status-warning: #a46600;
+  --xy-status-warning-soft: #fff1d6;
+  --xy-status-danger: #d83c32;
+  --xy-status-danger-soft: #ffeceb;
+  --xy-status-muted: #667085;
+  --xy-status-muted-soft: #f1f3f5;
+  --xy-status-info: #007aff;
+  --xy-status-info-soft: #e6f2ff;
+  --xy-status-flower: #c02677;
+  --xy-status-flower-soft: #fdeef5;
+
+  /* 业务价格色 */
+  --xy-price: #FF453A;
+
   --ab: var(--xy-amber);
   --ar: var(--xy-danger);
   --ag: var(--xy-success);
@@ -107,7 +144,7 @@ a:hover { color: #1d5caf; }
  * 语义修饰类（--primary / --success / --warning / --danger）。
  */
 .xy-button,
-button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button) {
+button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):not(.orders__page-btn):not(.goods__page-btn):not(.ol__page-btn) {
   min-height: 34px !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -127,19 +164,19 @@ button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not
 }
 
 .xy-button:hover:not(:disabled),
-button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):hover:not(:disabled) {
+button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):not(.orders__page-btn):not(.goods__page-btn):not(.ol__page-btn):hover:not(:disabled) {
   transform: translateY(-1px) !important;
   border-color: #91b8f1 !important;
   background: #f5f9ff !important;
 }
 
 .xy-button:active:not(:disabled),
-button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):active:not(:disabled) {
+button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):not(.orders__page-btn):not(.goods__page-btn):not(.ol__page-btn):active:not(:disabled) {
   transform: translateY(0) scale(.98) !important;
 }
 
 .xy-button:disabled,
-button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):disabled {
+button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not(.menu-toggle-btn):not(.login-eye-btn):not(.settings__eye-btn):not(.chat-panel__image-button):not(.orders__page-btn):not(.goods__page-btn):not(.ol__page-btn):disabled {
   cursor: not-allowed !important;
   opacity: .46 !important;
   transform: none !important;
@@ -147,56 +184,56 @@ button:is([class*="btn"], [class*="button"], .button):not(.drawer-close-btn):not
 
 .xy-button--primary,
 .xy-button--primary:hover:not(:disabled),
-button:is(.btn-primary, .btn--primary, .button--primary, .login-btn, .add-btn, .btn-save, .send-btn, .batch-rate-button, .check-button, [class*="save"], [class*="import"], [class*="sync"], [class*="qr"]):not(:disabled) {
+button:is(.btn-primary, .btn--primary, .button--primary, .login-btn, .add-btn, .btn-save, .send-btn, .batch-rate-button, .check-button, .schedule-action--save, .table__action--sync, .sku-mapping__sync):not(:disabled) {
   border-color: #1987ff !important;
   background: #248dff !important;
   color: #ffffff !important;
 }
 
 .xy-button--primary:hover:not(:disabled),
-button:is(.btn-primary, .btn--primary, .button--primary, .login-btn, .add-btn, .btn-save, .send-btn, .batch-rate-button, .check-button, [class*="save"], [class*="import"], [class*="sync"], [class*="qr"]):hover:not(:disabled) {
+button:is(.btn-primary, .btn--primary, .button--primary, .login-btn, .add-btn, .btn-save, .send-btn, .batch-rate-button, .check-button, .schedule-action--save, .table__action--sync, .sku-mapping__sync):hover:not(:disabled) {
   border-color: #0878ef !important;
   background: #087ff8 !important;
 }
 
 .xy-button--success,
 .xy-button--success:hover:not(:disabled),
-button:is(.btn-success, [class*="success"], [class*="confirm"], [class*="export"], [class*="enable"]):not(:disabled) {
+button:is(.btn-success, .summary-card--success, .orders__dialog-btn--confirm, .goods__dialog-btn--confirm, .account-card__btn--enable, .table__action--enable):not(:disabled) {
   border-color: #32c875 !important;
   background: #41cf7e !important;
   color: #ffffff !important;
 }
 
 .xy-button--success:hover:not(:disabled),
-button:is(.btn-success, [class*="success"], [class*="confirm"], [class*="export"], [class*="enable"]):hover:not(:disabled) {
+button:is(.btn-success, .summary-card--success, .orders__dialog-btn--confirm, .goods__dialog-btn--confirm, .account-card__btn--enable, .table__action--enable):hover:not(:disabled) {
   border-color: #23b966 !important;
   background: #2fc56e !important;
 }
 
 .xy-button--warning,
 .xy-button--warning:hover:not(:disabled),
-button:is(.btn-warning, .retry-button, .batch-flower-button, [class*="warning"], [class*="reset"]):not(:disabled) {
+button:is(.btn-warning, .retry-button, .batch-flower-button, .summary-card--warning, .reset-link, .kami-table__action-btn--reset):not(:disabled) {
   border-color: #ffb124 !important;
   background: #ffb52b !important;
   color: #624000 !important;
 }
 
 .xy-button--warning:hover:not(:disabled),
-button:is(.btn-warning, .retry-button, .batch-flower-button, [class*="warning"], [class*="reset"]):hover:not(:disabled) {
+button:is(.btn-warning, .retry-button, .batch-flower-button, .summary-card--warning, .reset-link, .kami-table__action-btn--reset):hover:not(:disabled) {
   border-color: #f3a10b !important;
   background: #ffab13 !important;
 }
 
 .xy-button--danger,
 .xy-button--danger:hover:not(:disabled),
-button:is(.btn-danger, [class*="danger"], [class*="delete"], [class*="disable"], [class*="logout"]):not(:disabled) {
+button:is(.btn-danger, .danger, .account-action-menu__danger, .settings__btn--danger, .goods__dialog-btn--danger, .delete-btn, .record-delete-btn, .table__action--delete, .goods-card__action--delete, .detail-info__action--delete, .kami-table__action-btn--delete, .account-card__btn--disable, .table__action--disable, .user-popover__logout):not(:disabled) {
   border-color: #ffb9b5 !important;
   background: #fff2f1 !important;
   color: #df514b !important;
 }
 
 .xy-button--danger:hover:not(:disabled),
-button:is(.btn-danger, [class*="danger"], [class*="delete"], [class*="disable"], [class*="logout"]):hover:not(:disabled) {
+button:is(.btn-danger, .danger, .account-action-menu__danger, .settings__btn--danger, .goods__dialog-btn--danger, .delete-btn, .record-delete-btn, .table__action--delete, .goods-card__action--delete, .detail-info__action--delete, .kami-table__action-btn--delete, .account-card__btn--disable, .table__action--disable, .user-popover__logout):hover:not(:disabled) {
   border-color: #ff928c !important;
   background: #ffe8e6 !important;
 }

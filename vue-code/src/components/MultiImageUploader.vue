@@ -250,13 +250,13 @@ const removeImage = (index: number) => {
 
 .multi-img__progress-fill {
   height: 100%;
-  background: #007aff;
+  background: var(--xy-status-info);
   transition: width 0.2s;
 }
 
 .multi-img__progress-text {
   font-size: 11px;
-  color: #007aff;
+  color: var(--xy-status-info);
   white-space: nowrap;
 }
 </style>

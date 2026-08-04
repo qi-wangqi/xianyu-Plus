@@ -83,17 +83,17 @@ void loadAccounts();
         <h1 class="accounts__title mobile-hidden">闲鱼账号</h1>
       </div>
       <div class="accounts__actions desktop-only">
-        <button class="btn btn--primary" @click="showQRLoginDialog">
+        <button class="xy-button xy-button--primary" @click="showQRLoginDialog">
           <IconQrCode />
           <span>扫码添加</span>
         </button>
-        <button class="btn btn--secondary" @click="showManualAddDialog">
+        <button class="xy-button xy-button--secondary" @click="showManualAddDialog">
           <IconPlus />
           <span>手动添加</span>
         </button>
         <button
-          class="btn btn--ghost"
-          :class="{ 'btn--loading': loading }"
+          class="xy-button xy-button--ghost"
+          :class="{ 'xy-button--loading': loading }"
           @click="loadAccounts"
           :disabled="loading"
         >
@@ -142,11 +142,11 @@ void loadAccounts();
 
     <!-- Mobile Bottom Actions -->
     <footer class="accounts__footer mobile-only">
-      <button class="btn btn--primary btn--full" @click="showQRLoginDialog">
+      <button class="xy-button xy-button--primary xy-button--full" @click="showQRLoginDialog">
         <IconQrCode />
         <span>扫码添加</span>
       </button>
-      <button class="btn btn--secondary btn--full" @click="showManualAddDialog">
+      <button class="xy-button xy-button--secondary xy-button--full" @click="showManualAddDialog">
         <IconPlus />
         <span>手动添加</span>
       </button>

@@ -378,8 +378,8 @@ const submitBatchUpdate = async () => {
         </template>
 
         <button
-          class="btn btn--primary desktop-only"
-          :class="{ 'btn--loading': refreshing || syncing }"
+          class="xy-button xy-button--primary desktop-only"
+          :class="{ 'xy-button--loading': refreshing || syncing }"
           :disabled="refreshing || syncing || selectedAccountId === null"
           @click="handleRefresh"
         >
@@ -424,8 +424,8 @@ const submitBatchUpdate = async () => {
     <div v-if="selectedGoodsCount > 0" class="goods__batch-toolbar">
       <span>已选择 {{ selectedGoodsCount }} 个商品</span>
       <div class="goods__batch-actions">
-        <button class="btn btn--secondary" @click="clearGoodsSelection">取消选择</button>
-        <button class="btn btn--primary" @click="openBatchDialog">批量配置</button>
+        <button class="xy-button xy-button--secondary" @click="clearGoodsSelection">取消选择</button>
+        <button class="xy-button xy-button--primary" @click="openBatchDialog">批量配置</button>
       </div>
     </div>
 

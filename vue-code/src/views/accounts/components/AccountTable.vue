@@ -87,7 +87,7 @@ const getStatusColor = (status: number) => {
     case 'success': return '#34c759'
     case 'warning': return '#ff9500'
     case 'danger': return '#ff3b30'
-    default: return '#007aff'
+    default: return 'var(--xy-status-info)'
   }
 }
 
@@ -366,33 +366,7 @@ const refreshAvatar = (account: Account) => {
 </template>
 
 <style scoped>
-/* ============================================================
-   Shared Tokens (Liquid Glass Design System)
-   ============================================================ */
-.card-list,
-.table-container,
-.account-overview-list {
-  --c-bg: transparent;
-  --c-surface: rgba(255,255,255,0.55);
-  --c-surface-hover: rgba(255,255,255,0.72);
-  --c-surface-float: rgba(255,255,255,0.85);
-  --c-border: rgba(255,255,255,0.75);
-  --c-border-in: rgba(255,255,255,0.45);
-  --c-border-strong: rgba(60,60,67,.12);
-  --c-text-1: #1c1c1e;
-  --c-text-2: rgba(28,28,30,.55);
-  --c-text-3: rgba(28,28,30,.55);
-  --c-accent: #0A84FF;
-  --c-danger: #FF453A;
-  --c-success: #30D158;
-  --c-r-sm: 10px;
-  --c-r-md: 14px;
-  --c-r-lg: 22px;
-  --c-ease: 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
-  --c-blur: blur(28px) saturate(1.8);
-  --c-shadow-sm: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 4px rgba(0,0,0,0.06);
-  --c-shadow-md: 0 16px 48px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
-}
+/* AccountTable — 扁平化设计（统一使用 --xy-* 令牌） */
 
 .account-table {
   min-width: 0;
@@ -413,13 +387,11 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card {
-  background: var(--c-surface);
-  -webkit-backdrop-filter: var(--c-blur);
-  backdrop-filter: var(--c-blur);
-  border: 1px solid var(--c-border);
-  border-radius: var(--c-r-lg);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--r-lg);
   padding: 16px;
-  transition: all var(--c-ease);
+  transition: all var(--xy-transition);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -441,8 +413,8 @@ const refreshAvatar = (account: Account) => {
 
 @media (hover: hover) {
   .account-card:hover {
-    background: var(--c-surface-hover);
-    box-shadow: var(--c-shadow-md);
+    background: var(--xy-surface-hover);
+    box-shadow: var(--xy-shadow-md);
     border-color: rgba(255,255,255,0.85);
   }
 }
@@ -498,7 +470,7 @@ const refreshAvatar = (account: Account) => {
 .account-card__name {
   font-size: 16px;
   font-weight: 600;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -507,7 +479,7 @@ const refreshAvatar = (account: Account) => {
 
 .account-card__unb {
   font-size: 13px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -524,8 +496,6 @@ const refreshAvatar = (account: Account) => {
   padding: 6px 12px;
   border-radius: 20px;
   line-height: 1;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.3);
 }
 
@@ -555,7 +525,7 @@ const refreshAvatar = (account: Account) => {
 .account-card__label-icon {
   width: 14px;
   height: 14px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -568,7 +538,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card__label {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   flex-shrink: 0;
   font-size: 12px;
   display: flex;
@@ -577,7 +547,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card__value {
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -610,7 +580,7 @@ const refreshAvatar = (account: Account) => {
   border-radius: 10px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: all var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
   background: transparent;
 }
@@ -635,7 +605,7 @@ const refreshAvatar = (account: Account) => {
 
 .account-card__btn--more {
   width: 100%;
-  color: var(--c-text-2);
+  color: var(--xy-muted);
   background: rgba(60,60,67,.06);
   border-color: rgba(60,60,67,.13);
 }
@@ -660,8 +630,6 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card__btn--toggle {
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 .account-card__btn--disable {
@@ -677,11 +645,9 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card__btn--delete {
-  color: var(--c-danger);
+  color: var(--xy-status-danger);
   background: rgba(255,69,58,.15);
   border: 1px solid rgba(255,69,58,.25);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
 }
 
 @media (hover: hover) {
@@ -725,9 +691,7 @@ const refreshAvatar = (account: Account) => {
   font-weight: 700;
   color: #42526a;
   letter-spacing: .02em;
-  background: rgba(248,250,252,.82);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface-hover);
   white-space: nowrap;
   user-select: none;
   border-bottom: 1px solid rgba(60,60,67,.12);
@@ -757,15 +721,15 @@ const refreshAvatar = (account: Account) => {
 
 .table__td {
   padding: 16px 18px;
-  color: var(--c-text-1);
+  color: var(--xy-ink);
   white-space: nowrap;
   background: transparent;
-  transition: background var(--c-ease);
+  transition: background var(--xy-transition);
   line-height: 1.5;
 }
 
 .table__td--id {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
 }
@@ -808,7 +772,7 @@ const refreshAvatar = (account: Account) => {
 
 .account-card__avatar:focus-visible,
 .account-identity__avatar:focus-visible {
-  outline: 2px solid var(--c-accent);
+  outline: 2px solid var(--xy-info);
   outline-offset: 2px;
 }
 
@@ -945,7 +909,7 @@ const refreshAvatar = (account: Account) => {
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 999px;
   background: rgba(60,60,67,.05);
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -988,7 +952,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .account-card__automation-label {
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   font-size: 12px;
   flex-shrink: 0;
 }
@@ -1078,7 +1042,7 @@ const refreshAvatar = (account: Account) => {
   border-radius: 16px;
   background: rgba(255,255,255,.94);
   box-shadow: 0 8px 20px rgba(30, 50, 80, .045);
-  transition: border-color var(--c-ease), box-shadow var(--c-ease), transform var(--c-ease);
+  transition: border-color var(--xy-transition), box-shadow var(--xy-transition), transform var(--xy-transition);
 }
 
 @media (hover: hover) {
@@ -1240,8 +1204,6 @@ const refreshAvatar = (account: Account) => {
   padding: 4px 12px;
   border-radius: 20px;
   line-height: 1;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(255,255,255,0.3);
 }
 
@@ -1256,14 +1218,12 @@ const refreshAvatar = (account: Account) => {
   font-size: 12px;
   font-weight: 500;
   border-radius: 8px;
-  border: 1px solid var(--c-border-in);
+  border: 1px solid var(--xy-border-soft);
   cursor: pointer;
-  transition: all var(--c-ease);
+  transition: all var(--xy-transition);
   -webkit-tap-highlight-color: transparent;
-  background: var(--c-surface);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  color: var(--c-text-2);
+  background: var(--xy-surface);
+  color: var(--xy-muted);
 }
 
 .table__action svg {
@@ -1272,7 +1232,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .table__action--edit {
-  color: var(--c-accent);
+  color: var(--xy-info);
   border-color: rgba(10,132,255,.25);
   background: rgba(10,132,255,.12);
 }
@@ -1284,7 +1244,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .table__action--more {
-  color: var(--c-text-2);
+  color: var(--xy-muted);
   border-color: rgba(60,60,67,.14);
   background: rgba(60,60,67,.05);
 }
@@ -1320,7 +1280,7 @@ const refreshAvatar = (account: Account) => {
 }
 
 .table__action--delete {
-  color: var(--c-danger);
+  color: var(--xy-status-danger);
   border-color: rgba(255,69,58,.25);
   background: rgba(255,69,58,.12);
 }
@@ -1438,7 +1398,7 @@ const refreshAvatar = (account: Account) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
   opacity: 0.35;
 }
 
@@ -1449,7 +1409,7 @@ const refreshAvatar = (account: Account) => {
 
 .empty-state__text {
   font-size: 14px;
-  color: var(--c-text-3);
+  color: var(--xy-text-faint);
 }
 
 /* ============================================================

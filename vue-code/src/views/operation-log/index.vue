@@ -125,12 +125,12 @@ onMounted(() => {
             <IconChevronDown />
           </span>
         </div>
-        <button class="btn btn--secondary" @click="handleRefresh">
+        <button class="xy-button xy-button--secondary" @click="handleRefresh">
           <IconRefresh />
           <span class="mobile-hidden">刷新</span>
         </button>
         <button
-          class="btn btn--danger"
+          class="xy-button xy-button--danger"
           :disabled="!selectedAccountId || clearingLogs"
           @click="handleClearLogs"
         >
@@ -198,7 +198,7 @@ onMounted(() => {
             <div class="ol__account-avatar" style="width:28px;height:28px;font-size:13px;">
               {{ getAccountAvatar(selectedAccountForMobile) }}
             </div>
-            <span style="font-size:13px;font-weight:500;color:var(--d-text-primary);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+            <span style="font-size:13px;font-weight:500;color:var(--xy-ink);max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
               {{ getAccountName(selectedAccountForMobile) }}
             </span>
           </div>
@@ -235,7 +235,7 @@ onMounted(() => {
               </thead>
               <tbody>
                 <tr v-for="log in logs" :key="log.id">
-                  <td style="font-size:12px;color:var(--d-text-tertiary);">{{ log.id }}</td>
+                  <td style="font-size:12px;color:var(--xy-text-faint);">{{ log.id }}</td>
                   <td>
                     <div class="ol__log-account">
                       <span class="ol__log-account-name" :title="getLogAccountName(log)">{{ getLogAccountName(log) }}</span>

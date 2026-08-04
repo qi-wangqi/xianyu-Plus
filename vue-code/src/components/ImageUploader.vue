@@ -233,7 +233,7 @@ const clearImage = () => {
 
 .image-upload-area--uploading {
   pointer-events: none;
-  border-color: #007aff;
+  border-color: var(--xy-status-info);
 }
 
 .upload-hint {
@@ -274,12 +274,12 @@ const clearImage = () => {
 
 .upload-progress__fill {
   height: 100%;
-  background: #007aff;
+  background: var(--xy-status-info);
   transition: width 0.2s;
 }
 
 .upload-progress__text {
   font-size: 12px;
-  color: #007aff;
+  color: var(--xy-status-info);
 }
 </style>

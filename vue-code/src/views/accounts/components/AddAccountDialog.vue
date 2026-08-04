@@ -240,8 +240,6 @@ const handleSubmit = async () => {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: stretch;
   justify-content: flex-end;
@@ -570,8 +568,8 @@ const handleSubmit = async () => {
 
 .modal-btn-primary {
   margin-left: auto;
-  border-color: #287df0;
-  background: #287df0;
+  border-color: var(--xy-blue);
+  background: var(--xy-blue);
   color: #fff;
 }
 

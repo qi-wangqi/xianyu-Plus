@@ -2354,7 +2354,7 @@ onUnmounted(() => {
 }
 
 .kami-batch-actions__count {
-  color: #667085;
+  color: var(--xy-status-muted);
   font-size: 12px;
 }
 

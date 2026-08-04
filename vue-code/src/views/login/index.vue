@@ -225,7 +225,7 @@ function handleKeydown(e: KeyboardEvent) {
 .login-card {
   width: 100%;
   max-width: 420px;
-  background: #ffffff;
+  background: var(--xy-surface);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.4);
@@ -337,7 +337,7 @@ function handleKeydown(e: KeyboardEvent) {
   padding: 0 14px;
   font-size: 15px;
   color: #101828;
-  background: #ffffff;
+  background: var(--xy-surface);
   border: 1px solid #d0d5dd;
   border-radius: 6px;
   outline: none;
@@ -347,7 +347,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 .login-input:focus {
   border-color: var(--ab, #FFC107);
-  background: #ffffff;
+  background: var(--xy-surface);
   box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.15);
 }
 

@@ -210,17 +210,17 @@ const executeCustomDelivery = async () => {
           <div class="orders__input-wrap">
             <input v-model="queryParams.keyword" class="orders__input" placeholder="商品名称/规格/买家/发货内容" @keyup.enter="loadOrders">
           </div>
-          <button class="btn btn--primary" @click="loadOrders"><IconSearch /><span>查询</span></button>
-          <button class="btn btn--ghost" @click="handleReset">重置</button>
+          <button class="xy-button xy-button--primary" @click="loadOrders"><IconSearch /><span>查询</span></button>
+          <button class="xy-button xy-button--ghost" @click="handleReset">重置</button>
           <span v-if="total > 0" class="orders__count">共 {{ total }} 条</span>
         </template>
-        <button class="btn btn--secondary" :class="{ 'btn--loading': syncingOrders }" :disabled="syncingOrders || loading" @click="handleSyncOrders">
+        <button class="xy-button xy-button--secondary" :class="{ 'xy-button--loading': syncingOrders }" :disabled="syncingOrders || loading" @click="handleSyncOrders">
           <IconRefresh /><span class="mobile-hidden">同步订单</span>
         </button>
-        <button class="btn btn--secondary" :class="{ 'btn--loading': loading }" :disabled="loading" @click="loadOrders">
+        <button class="xy-button xy-button--secondary" :class="{ 'xy-button--loading': loading }" :disabled="loading" @click="loadOrders">
           <IconRefresh /><span class="mobile-hidden">刷新</span>
         </button>
-        <button v-if="isMobile" class="btn btn--secondary" @click="openFilterSheet"><IconFilter /><span>筛选</span></button>
+        <button v-if="isMobile" class="xy-button xy-button--secondary" @click="openFilterSheet"><IconFilter /><span>筛选</span></button>
       </div>
     </div>
 
@@ -281,8 +281,8 @@ const executeCustomDelivery = async () => {
             </select>
           </div>
           <div class="orders__filter-actions">
-            <button class="btn btn--secondary" @click="resetFilter">重置</button>
-            <button class="btn btn--primary" @click="applyFilter">查询</button>
+            <button class="xy-button xy-button--secondary" @click="resetFilter">重置</button>
+            <button class="xy-button xy-button--primary" @click="applyFilter">查询</button>
           </div>
         </div>
       </div>

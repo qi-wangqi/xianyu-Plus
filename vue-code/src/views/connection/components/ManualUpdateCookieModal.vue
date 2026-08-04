@@ -160,8 +160,6 @@ const toggleHelpGuide = () => {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.20);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -206,9 +204,7 @@ const toggleHelpGuide = () => {
   justify-content: space-between;
   padding: 20px 24px;
   border-bottom: 0.5px solid rgba(60,60,67,.12);
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  background: #fff;
   flex-shrink: 0;
   gap: 12px;
 }
