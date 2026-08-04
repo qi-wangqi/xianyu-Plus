@@ -6,6 +6,7 @@ import IconClipboard from '@/components/icons/IconClipboard.vue'
 import IconMessage from '@/components/icons/IconMessage.vue'
 import IconRefresh from '@/components/icons/IconRefresh.vue'
 import IconTruck from '@/components/icons/IconTruck.vue'
+import IconChart from '@/components/icons/IconChart.vue'
 import type { DeliveryRecordVO } from '@/api/order'
 import type { Account } from '@/types'
 import { useDashboard } from './useDashboard'
@@ -128,9 +129,9 @@ onMounted(() => {
 <template>
   <div class="merchant-dashboard" :aria-busy="loading">
     <header class="merchant-dashboard__header">
-      <div>
+      <div class="merchant-dashboard__intro">
         <span class="dashboard-eyebrow">商家经营中心 · TODAY</span>
-        <h1>运营总览</h1>
+        <div class="merchant-dashboard__title-row"><span class="merchant-dashboard__title-icon"><IconChart /></span><h1>运营总览</h1></div>
         <p>核心经营数据、商家待办与账号风险，一屏集中处理。</p>
       </div>
       <div class="dashboard-header__actions">

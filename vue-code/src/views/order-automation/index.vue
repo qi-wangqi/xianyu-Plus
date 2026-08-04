@@ -19,6 +19,7 @@ import {
   type ExceptionType
 } from '@/api/exception-center'
 import { showConfirm, showError, showSuccess } from '@/utils'
+import IconFire from '@/components/icons/IconFire.vue'
 import type { Account } from '@/types'
 
 const loading = ref(false)
@@ -303,8 +304,8 @@ onMounted(async () => {
 <template>
   <section class="automation-center">
     <header class="page-header">
-      <div>
-        <h1>自动化执行中心</h1>
+      <div class="order-automation__intro">
+        <div class="order-automation__title-row"><span class="order-automation__title-icon"><IconFire /></span><h1>自动化执行中心</h1></div>
         <p>与订单管理共享近 30 天的非退款订单；查看任务进度，并在“待处理异常”中统一重试发货、评价、小红花和擦亮。</p>
       </div>
       <div class="page-actions">
@@ -485,9 +486,12 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.automation-center { color: #1d2939; max-width: 1440px; margin: 0 auto; }
+.automation-center { padding: 0; color: #1d2939; }
 .page-header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:24px; }
-.page-header h1 { margin:0; font-size:26px; letter-spacing:-.5px; }
+.page-header h1 { margin:0; font-size:20px; letter-spacing:-.5px; }
+.order-automation__title-row { display:flex; align-items:center; gap:10px; }
+.order-automation__title-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--xy-info-soft); color:var(--xy-info); }
+.order-automation__title-icon svg { width:18px; height:18px; }
 .page-header p { margin:8px 0 0; color:var(--xy-status-muted); font-size:14px; }
 .page-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:9px; }
 .refresh-button, .check-button, .batch-rate-button, .batch-flower-button, .retry-button, .pagination button { border:1px solid #d0d5dd; background:#fff; border-radius:7px; padding:8px 13px; color:#344054; cursor:pointer; font-size:13px; font-weight:600; }
@@ -552,6 +556,7 @@ tbody tr:last-child td { border-bottom:0; }
 .loading-state, .empty-state { min-height:250px; display:flex; align-items:center; justify-content:center; color:#98a2b3; font-size:14px; }
 .pagination { display:flex; align-items:center; justify-content:center; gap:14px; padding:18px 0; color:var(--xy-status-muted); font-size:13px; }
 @media (max-width: 860px) {
+  .order-automation__intro { display: none; }
   .page-header, .filter-bar { align-items:stretch; flex-direction:column; }
   .page-actions { justify-content:flex-start; }
   .refresh-button { align-self:flex-start; }

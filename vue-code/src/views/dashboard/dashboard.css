@@ -1,7 +1,7 @@
 .merchant-dashboard { min-height: 100%; display: grid; gap: 16px; color: var(--xy-ink); }
 .merchant-dashboard__header, .panel-heading, .dashboard-header__actions { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .merchant-dashboard h1, .merchant-dashboard h2, .merchant-dashboard p { margin: 0; }
-.merchant-dashboard h1 { color: #172033; font-size: 28px; font-weight: 800; letter-spacing: -.8px; line-height: 38px; }
+.merchant-dashboard h1 { color: #172033; font-size: 20px; font-weight: 800; letter-spacing: -.4px; line-height: 28px; }
 .merchant-dashboard h2 { color: #172033; font-size: 16px; font-weight: 800; line-height: 24px; }
 .merchant-dashboard h2 small { color: #758198; font-size: 13px; font-weight: 700; }
 .merchant-dashboard p, .metric-card small { color: var(--xy-muted); font-size: 13px; line-height: 20px; }
@@ -62,8 +62,11 @@
 /* 2.0 商业化经营看板 */
 .merchant-dashboard { gap: 18px; }
 .merchant-dashboard__header { padding: 2px 0 1px; }
+.merchant-dashboard__title-row { display: flex; align-items: center; gap: 10px; }
+.merchant-dashboard__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
+.merchant-dashboard__title-icon svg { width: 18px; height: 18px; }
 .dashboard-eyebrow { display: block; margin-bottom: 3px; color: #6d7d94; font-size: 11px; font-weight: 820; letter-spacing: .09em; line-height: 16px; }
-.merchant-dashboard h1 { font-size: 30px; font-weight: 850; letter-spacing: -1px; }
+.merchant-dashboard h1 { font-size: 20px; font-weight: 850; letter-spacing: -.4px; }
 .merchant-dashboard__header p { color: #61738d; font-weight: 550; }
 .metric-grid { grid-template-columns: 1.18fr repeat(4, minmax(0, 1fr)); gap: 12px; }
 .metric-card, .dashboard-panel { border-color: #dce3ed; border-radius: 14px; }
@@ -95,4 +98,4 @@
 .chart-summary { background: #f9fbfd; }
 @media (max-width: 1560px) { .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1240px) { .dashboard-content-grid { grid-template-columns: 1fr; }.dashboard-side-column { grid-template-columns: 1fr 1fr; }.dashboard-panel--chart { min-height: 300px; } }
-@media (max-width: 760px) { .merchant-dashboard__header, .panel-heading--chart { align-items: stretch; flex-direction: column; }.dashboard-header__actions { width: 100%; }.dashboard-header__actions .button { flex: 1; }.metric-grid, .dashboard-side-column { grid-template-columns: 1fr; }.metric-card { min-height: 98px; }.dashboard-panel { padding: 16px; }.chart-actions { align-items: stretch; flex-direction: column; }.trend-period-toggle { align-self: flex-start; }.chart-summary span { flex: 1; min-width: 0; }.chart-legend span:last-child { display: none; }.trend-line-chart { min-height: 210px; padding-right: 1px; padding-left: 1px; }.trend-line-chart__tooltip { min-width: 116px; }.trend-line-chart--30 .trend-line-chart__point { width: 13px; height: 13px; }.trend-line-chart--30 .trend-line-chart__point > i { inset: 3px; } }
+@media (max-width: 760px) { .merchant-dashboard__intro { display: none; }.merchant-dashboard__header, .panel-heading--chart { align-items: stretch; flex-direction: column; }.dashboard-header__actions { width: 100%; }.dashboard-header__actions .button { flex: 1; }.metric-grid, .dashboard-side-column { grid-template-columns: 1fr; }.metric-card { min-height: 98px; }.dashboard-panel { padding: 16px; }.chart-actions { align-items: stretch; flex-direction: column; }.trend-period-toggle { align-self: flex-start; }.chart-summary span { flex: 1; min-width: 0; }.chart-legend span:last-child { display: none; }.trend-line-chart { min-height: 210px; padding-right: 1px; padding-left: 1px; }.trend-line-chart__tooltip { min-width: 116px; }.trend-line-chart--30 .trend-line-chart__point { width: 13px; height: 13px; }.trend-line-chart--30 .trend-line-chart__point > i { inset: 3px; } }

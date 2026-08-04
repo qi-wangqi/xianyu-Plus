@@ -411,7 +411,7 @@ const handleClose = () => {
 }
 
 .ios-sheet-btn--cancel:active {
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface-hover);
 }
 
 /* 手机端适配 */

@@ -220,7 +220,7 @@ const formatMessageTime = (timestamp: string | number) => {
 .card-list,
 .table-container {
   --c-bg: transparent;
-  --c-surface: rgba(255,255,255,0.55);
+  --c-surface: var(--xy-surface);
   --c-border: rgba(60,60,67,.12);
   --c-border-strong: rgba(60,60,67,.12);
   --c-text-1: #1c1c1e;
@@ -244,12 +244,10 @@ const formatMessageTime = (timestamp: string | number) => {
 }
 
 .msg-card {
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface);
   border-bottom: 0.5px solid var(--c-border-strong);
   transition: background 0.15s ease;
   overflow: hidden;
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
 }
 
 .msg-card--new {
@@ -408,9 +406,7 @@ const formatMessageTime = (timestamp: string | number) => {
   font-weight: 600;
   color: #1c1c1e;
   letter-spacing: .4px;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface-hover);
   border-bottom: 1px solid rgba(60,60,67,.12);
   white-space: nowrap;
   user-select: none;

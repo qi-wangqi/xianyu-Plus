@@ -339,7 +339,7 @@ const toggleAdvancedActions = () => {
 }
 
 .modal-container {
-  background: rgba(255,255,255,0.72);
+  background: var(--xy-surface);
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);

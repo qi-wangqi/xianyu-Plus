@@ -13,6 +13,7 @@ import type { Account } from '@/types'
 import IconQrCode from '@/components/icons/IconQrCode.vue'
 import IconPlus from '@/components/icons/IconPlus.vue'
 import IconSync from '@/components/icons/IconSync.vue'
+import IconAccount from '@/components/icons/IconAccount.vue'
 
 type AccountEditorSection = 'profile' | 'rate' | 'flower' | 'polish'
 
@@ -20,6 +21,22 @@ const route = useRoute()
 const router = useRouter()
 const selectedConnectionAccountId = ref<number | null>(null)
 const activeEditorSection = ref<AccountEditorSection>('profile')
+const statusFilter = ref<number | ''>('')
+
+const filteredAccounts = computed(() => {
+  if (statusFilter.value === '') return accounts.value
+  return accounts.value.filter(account => account.status === statusFilter.value)
+})
+
+const overviewCounts = computed(() => {
+  const all = accounts.value
+  return {
+    total: all.length,
+    normal: all.filter(account => account.status === 1).length,
+    abnormal: all.filter(account => account.status === -1).length,
+    pending: all.filter(account => account.status === -2).length
+  }
+})
 
 const {
   loading,
@@ -80,9 +97,38 @@ void loadAccounts();
     <!-- Page Header -->
     <header class="accounts__header">
       <div class="accounts__title-row">
+        <div class="accounts__title-icon"><IconAccount /></div>
         <h1 class="accounts__title mobile-hidden">闲鱼账号</h1>
       </div>
-      <div class="accounts__actions desktop-only">
+    </header>
+
+    <!-- Health Overview Bar -->
+    <div class="accounts-overview">
+      <button
+        type="button"
+        class="accounts-overview__item"
+        :class="{ 'accounts-overview__item--active': statusFilter === '' }"
+        @click="statusFilter = ''"
+      >全部 <b>{{ overviewCounts.total }}</b></button>
+      <button
+        type="button"
+        class="accounts-overview__item"
+        :class="{ 'accounts-overview__item--active': statusFilter === 1 }"
+        @click="statusFilter = 1"
+      >正常 <b>{{ overviewCounts.normal }}</b></button>
+      <button
+        type="button"
+        class="accounts-overview__item"
+        :class="{ 'accounts-overview__item--active': statusFilter === -1 }"
+        @click="statusFilter = -1"
+      >异常 <b>{{ overviewCounts.abnormal }}</b></button>
+      <button
+        type="button"
+        class="accounts-overview__item"
+        :class="{ 'accounts-overview__item--active': statusFilter === -2 }"
+        @click="statusFilter = -2"
+      >待验证 <b>{{ overviewCounts.pending }}</b></button>
+      <div class="accounts-overview__actions">
         <button class="xy-button xy-button--primary" @click="showQRLoginDialog">
           <IconQrCode />
           <span>扫码添加</span>
@@ -101,56 +147,54 @@ void loadAccounts();
           <span>刷新</span>
         </button>
       </div>
-    </header>
+    </div>
 
     <!-- Content Card -->
-    <section class="accounts__content" :class="{ 'accounts__content--detail-open': selectedConnectionAccount }">
+    <section class="accounts__content">
       <div class="accounts__workspace">
-      <div class="accounts__table-wrap">
-        <AccountTable
-          :accounts="accounts"
-          :loading="loading"
-          @edit="openAccountEditor"
-          @automation-settings="(account, section) => openAccountEditor(account, section)"
-          @delete="deleteAccount"
-          @toggle-enabled="toggleAccountEnabled"
-          @resume-automation="resumeAutomation"
-          @refresh-avatar="refreshAccountAvatar"
-          @connection="openConnection"
-          @polish-shortcut="openPolish"
-        />
-      </div>
-      <aside v-if="selectedConnectionAccount" class="accounts__connection-panel">
-        <header class="accounts__connection-header">
-          <div>
-            <strong>账号与连接详情</strong>
-            <span>{{ selectedConnectionAccount.accountNote || selectedConnectionAccount.unb }}</span>
-          </div>
-          <button type="button" class="accounts__connection-close" aria-label="关闭账号详情" @click="closeConnection">×</button>
-        </header>
-        <div class="accounts__connection-body">
-          <ConnectionDetail
-            :account-id="selectedConnectionAccount.id"
-            :account-name="selectedConnectionAccount.accountNote || selectedConnectionAccount.unb"
-            :account-unb="selectedConnectionAccount.unb"
-            :auto-connect-on-startup="selectedConnectionAccount.autoConnectOnStartup"
+        <div class="accounts__table-wrap">
+          <AccountTable
+            :accounts="filteredAccounts"
+            :loading="loading"
+            @edit="openAccountEditor"
+            @automation-settings="(account, section) => openAccountEditor(account, section)"
+            @delete="deleteAccount"
+            @toggle-enabled="toggleAccountEnabled"
+            @resume-automation="resumeAutomation"
+            @refresh-avatar="refreshAccountAvatar"
+            @connection="openConnection"
+            @polish-shortcut="openPolish"
           />
         </div>
-      </aside>
       </div>
     </section>
 
-    <!-- Mobile Bottom Actions -->
-    <footer class="accounts__footer mobile-only">
-      <button class="xy-button xy-button--primary xy-button--full" @click="showQRLoginDialog">
-        <IconQrCode />
-        <span>扫码添加</span>
-      </button>
-      <button class="xy-button xy-button--secondary xy-button--full" @click="showManualAddDialog">
-        <IconPlus />
-        <span>手动添加</span>
-      </button>
-    </footer>
+    <!-- Connection Detail Drawer -->
+    <Transition name="drawer-fade">
+      <div
+        v-if="selectedConnectionAccount"
+        class="accounts__drawer-overlay"
+        @click.self="closeConnection"
+      >
+        <aside class="accounts__drawer" role="dialog" aria-label="账号与连接详情">
+          <header class="accounts__drawer-header">
+            <div class="accounts__drawer-title">
+              <strong>账号与连接详情</strong>
+              <span>{{ selectedConnectionAccount.accountNote || selectedConnectionAccount.unb }}</span>
+            </div>
+            <button type="button" class="accounts__drawer-close" aria-label="关闭账号详情" @click="closeConnection">×</button>
+          </header>
+          <div class="accounts__drawer-body">
+            <ConnectionDetail
+              :account-id="selectedConnectionAccount.id"
+              :account-name="selectedConnectionAccount.accountNote || selectedConnectionAccount.unb"
+              :account-unb="selectedConnectionAccount.unb"
+              :auto-connect-on-startup="selectedConnectionAccount.autoConnectOnStartup"
+            />
+          </div>
+        </aside>
+      </div>
+    </Transition>
 
     <!-- Dialogs -->
     <AddAccountDialog

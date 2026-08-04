@@ -177,7 +177,7 @@ const toggleHelpGuide = () => {
 }
 
 .modal-container {
-  background: rgba(255,255,255,0.72);
+  background: var(--xy-surface);
   border-radius: 20px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
@@ -318,7 +318,7 @@ const toggleHelpGuide = () => {
 .form-textarea:focus {
   outline: none;
   border-color: #0A84FF;
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface-hover);
   box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
 }
 
@@ -386,7 +386,7 @@ const toggleHelpGuide = () => {
   gap: 12px;
   padding: 16px 24px;
   border-top: 0.5px solid rgba(60,60,67,.12);
-  background: rgba(255,255,255,0.72);
+  background: var(--xy-surface);
   flex-shrink: 0;
 }
 

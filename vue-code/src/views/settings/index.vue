@@ -1099,9 +1099,7 @@ function handleBackupMenuEnter() {
 .settings__sidebar {
   width: 200px;
   flex-shrink: 0;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.75);
   border-radius: 14px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 4px rgba(0,0,0,0.06);
@@ -1167,9 +1165,7 @@ function handleBackupMenuEnter() {
 .settings__content {
   flex: 1;
   min-width: 0;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.75);
   border-radius: 14px;
   box-shadow: 0 8px 32px rgba(0,0,0,0.10), 0 1.5px 4px rgba(0,0,0,0.06);
@@ -1271,9 +1267,7 @@ function handleBackupMenuEnter() {
   font-size: 12px;
   font-weight: 590;
   color: #0A84FF;
-  background: rgba(255,255,255,0.70);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.85);
   border-radius: 100px;
   cursor: pointer;
@@ -1493,8 +1487,6 @@ function handleBackupMenuEnter() {
 .settings__btn--primary {
   color: #fff;
   background: rgba(10,132,255,0.85);
-  backdrop-filter: blur(20px) saturate(1.8);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
   border: 1px solid rgba(255,255,255,0.35);
   box-shadow: 0 4px 16px rgba(10,132,255,0.35), 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
 }
@@ -1510,9 +1502,7 @@ function handleBackupMenuEnter() {
 
 .settings__btn--secondary {
   color: #0A84FF;
-  background: rgba(255,255,255,0.70);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.85);
   box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
 }
@@ -1533,8 +1523,6 @@ function handleBackupMenuEnter() {
 .settings__btn--danger {
   color: #FF453A;
   background: rgba(255,69,58,0.15);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
   border: 1px solid rgba(255,69,58,0.2);
   box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
 }
@@ -1836,8 +1824,6 @@ function handleBackupMenuEnter() {
   width: 51px;
   height: 31px;
   background: rgba(120,120,128,.24);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255,255,255,.3);
   border-radius: 100px;
   transition: background 0.2s;

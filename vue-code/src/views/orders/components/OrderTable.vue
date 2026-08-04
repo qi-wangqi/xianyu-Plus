@@ -867,6 +867,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
   height: 32px;
   font-size: 12px;
   font-weight: 500;
+  white-space: nowrap;
   border-radius: var(--r-sm);
   border: 1px solid;
   cursor: pointer;
@@ -963,11 +964,11 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 .table__th--order { width: 17%; }
 .table__th--product { width: 24%; }
 .table__th--trade { width: 12%; }
-.table__th--delivery { width: 18%; }
+.table__th--delivery { width: 16%; }
 .table__th--automation { width: 16%; }
 
 .table__th--actions {
-  width: 13%;
+  width: 15%;
   text-align: center;
 }
 
@@ -997,7 +998,7 @@ const getRedFlowerPresentation = (order: DeliveryRecordItem): StatusPresentation
 }
 
 .table__td--actions {
-  min-width: 124px;
+  min-width: 150px;
   text-align: center;
 }
 

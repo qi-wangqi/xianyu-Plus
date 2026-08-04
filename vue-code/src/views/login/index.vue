@@ -226,8 +226,6 @@ function handleKeydown(e: KeyboardEvent) {
   width: 100%;
   max-width: 420px;
   background: var(--xy-surface);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 16px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);

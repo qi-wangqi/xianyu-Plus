@@ -376,8 +376,6 @@ const handleSend = async () => {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.20);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -386,10 +384,8 @@ const handleSend = async () => {
 }
 
 .modal-container {
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(40px) saturate(2);
-  -webkit-backdrop-filter: blur(40px) saturate(2);
-  border: 1px solid rgba(255,255,255,0.75);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border-soft);
   border-radius: 20px;
   width: 100%;
   max-width: 720px;
@@ -701,9 +697,7 @@ const handleSend = async () => {
   font-size: 13px;
   line-height: 1.5;
   resize: none;
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface);
   color: #1c1c1e;
   transition: border-color 0.15s ease;
   font-family: inherit;

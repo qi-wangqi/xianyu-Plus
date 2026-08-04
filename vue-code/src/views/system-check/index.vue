@@ -11,6 +11,7 @@ import {
 } from '@/api/system-check'
 import type { Account } from '@/types'
 import { toast } from '@/utils/toast'
+import IconShield from '@/components/icons/IconShield.vue'
 
 const router = useRouter()
 const loading = ref(false)
@@ -111,8 +112,8 @@ onMounted(() => {
 <template>
   <main class="system-check">
     <section class="system-check__hero">
-      <div>
-        <h1>系统自检</h1>
+      <div class="system-check__intro">
+        <div class="system-check__title-row"><span class="system-check__title-icon"><IconShield /></span><h1>系统自检</h1></div>
         <p>快速查看账号连接、AI、通知渠道、卡券库存和自动化任务是否已经就绪。</p>
       </div>
       <div class="system-check__actions">
@@ -236,9 +237,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.system-check { max-width: 1280px; margin: 0 auto; padding: 28px 30px 48px; color: #1d2939; }
+.system-check { padding: 0; color: #1d2939; }
 .system-check__hero { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:22px; }
-h1 { margin:0; font-size:28px; letter-spacing:.01em; } p { margin:8px 0 0; color:var(--xy-status-muted); font-size:14px; }
+h1 { margin:0; font-size:20px; letter-spacing:.01em; } p { margin:8px 0 0; color:var(--xy-status-muted); font-size:14px; }
+.system-check__title-row { display:flex; align-items:center; gap:10px; }
+.system-check__title-icon { width:32px; height:32px; display:grid; place-items:center; border-radius:var(--r-sm); background:var(--xy-info-soft); color:var(--xy-info); }
+.system-check__title-icon svg { width:18px; height:18px; }
 .system-check__actions { display:flex; align-items:center; gap:12px; color:#98a2b3; font-size:13px; white-space:nowrap; }
 .system-check__refresh { border:1px solid #cbd5e1; border-radius:8px; padding:9px 16px; background:#fff; color:#1565d8; cursor:pointer; font-weight:600; }
 .system-check__refresh:disabled { opacity:.6; cursor:wait; }
@@ -255,5 +259,5 @@ h1 { margin:0; font-size:28px; letter-spacing:.01em; } p { margin:8px 0 0; color
 .check-card:hover { transform:translateY(-1px); box-shadow:0 8px 20px rgba(16,24,40,.08); border-color:#b2ddff; }.check-card__status { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; font-size:18px; font-weight:700; flex:0 0 auto; }.check-card--pass .check-card__status{background:#dcfae6;color:#12b76a}.check-card--warn .check-card__status{background:#fef0c7;color:#dc6803}.check-card--fail .check-card__status{background:#fee4e2;color:#d92d20}
 .check-card__body{display:flex; flex:1; min-width:0; flex-direction:column; gap:6px}.check-card__head{display:flex; justify-content:space-between; gap:10px}.check-card__head strong{font-size:16px}.check-card__head em{font-style:normal; color:var(--xy-status-muted); font-size:12px}.check-card__summary{font-size:14px;color:#344054}.check-card__detail{font-size:12px;line-height:1.5;color:#98a2b3}.check-card__arrow{font-size:26px;line-height:26px;color:#98a2b3}.system-check__loading{padding:70px 0;text-align:center;color:#98a2b3}
 @media(max-width:900px){.publish-probe__form{grid-template-columns:1fr}.probe-properties{grid-template-columns:1fr 1fr}.publish-probe__button{width:100%}}
-@media(max-width:760px){.system-check{padding:20px 16px}.system-check__hero{flex-direction:column}.system-check__actions{width:100%;justify-content:space-between}.system-check__summary,.system-check__grid{grid-template-columns:1fr}.summary-card{padding:12px 16px}.probe-properties{grid-template-columns:1fr}.probe-result__category{align-items:flex-start;flex-direction:column;gap:3px}}
+@media(max-width:760px){.system-check{padding:0}.system-check__intro{display:none}.system-check__hero{flex-direction:column}.system-check__actions{width:100%;justify-content:space-between}.system-check__summary,.system-check__grid{grid-template-columns:1fr}.summary-card{padding:12px 16px}.probe-properties{grid-template-columns:1fr}.probe-result__category{align-items:flex-start;flex-direction:column;gap:3px}}
 </style>

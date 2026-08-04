@@ -5,6 +5,7 @@ import { getAccountList } from '@/api/account'
 import { deleteItemPolishRecord, getItemPolishOverview, runItemPolish, runItemPolishBatch, type ItemPolishOverview, type ItemPolishRecord } from '@/api/item-polish'
 import type { Account } from '@/types'
 import { showConfirm, showError, showInfo, showSuccess } from '@/utils'
+import IconSparkle from '@/components/icons/IconSparkle.vue'
 
 const route = useRoute()
 const accounts = ref<Account[]>([])
@@ -130,8 +131,8 @@ onMounted(loadAccounts)
 <template>
   <div class="polish-page">
     <header class="polish-page__header">
-      <div>
-        <h1>一键擦亮</h1>
+      <div class="polish-page__intro">
+        <div class="polish-page__title-row"><span class="polish-page__title-icon"><IconSparkle /></span><h1>一键擦亮</h1></div>
         <p>手动同步并擦亮在售商品，执行记录集中查看；每日自动擦亮可在账号管理的“设置”中配置。</p>
       </div>
       <div class="polish-page__actions">
@@ -208,11 +209,14 @@ onMounted(loadAccounts)
 </template>
 
 <style scoped>
-.polish-page { padding: 28px; color: #1c1c1e; }
+.polish-page { padding: 0; color: #1c1c1e; }
 .polish-page__header, .card-title-row, .polish-page__actions { display: flex; align-items: center; }
 .polish-page__header { justify-content: space-between; gap: 20px; margin-bottom: 22px; }
 h1, h2, p { margin: 0; }
-h1 { font-size: 25px; letter-spacing: -.4px; }
+h1 { font-size: 20px; letter-spacing: -.4px; }
+.polish-page__title-row { display: flex; align-items: center; gap: 10px; }
+.polish-page__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
+.polish-page__title-icon svg { width: 18px; height: 18px; }
 .polish-page__header p, .card-title-row p, small { color: rgba(28, 28, 30, .55); font-size: 13px; }
 .polish-page__header p { margin-top: 6px; }
 .polish-page__actions { gap: 10px; flex-wrap: wrap; }
@@ -247,7 +251,8 @@ h2 { font-size: 17px; }
 .result-tag--danger { color: #c83129; background: rgba(255,69,58,.13); }
 .empty-history, .empty-state { color: rgba(28,28,30,.48); text-align: center; padding: 34px 12px; }
 @media (max-width: 800px) {
-  .polish-page { padding: 18px 15px; }
+  .polish-page { padding: 0; }
+  .polish-page__intro { display: none; }
   .polish-page__header { display: block; }
   .polish-page__actions { margin-top: 16px; }
   .polish-select { flex: 1; }

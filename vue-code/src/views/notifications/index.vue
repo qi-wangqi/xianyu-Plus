@@ -1,7 +1,7 @@
 <template>
   <div class="notifications-container">
     <div class="header">
-      <h1 class="title">通知渠道</h1>
+      <div class="header__title-row"><span class="header__title-icon"><IconMail /></span><h1 class="title">通知渠道</h1></div>
       <p class="subtitle">管理系统通知渠道，支持邮件、钉钉、飞书、Bark、Webhook、PushPlus 等多种方式</p>
     </div>
 
@@ -265,6 +265,7 @@ import { ref, onMounted } from 'vue'
 import { getNotificationChannels, saveNotificationChannel, deleteNotificationChannel, testNotificationChannel, type NotificationChannel } from '@/api/notification'
 import { getSetting, saveSetting, testEmail } from '@/api/setting'
 import { toast } from '@/utils/toast'
+import IconMail from '@/components/icons/IconMail.vue'
 
 const channelTypes = [
   { id: 'email', name: '邮件通知', desc: 'SMTP 邮件系统通知', icon: '✉️' },
@@ -566,18 +567,37 @@ onMounted(() => {
 
 <style scoped>
 .notifications-container {
-  padding: 30px;
-  max-width: 1200px;
-  margin: 0 auto;
+  padding: 0;
 }
 .header {
   margin-bottom: 30px;
 }
 .title {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   color: #1f2937;
   margin-bottom: 8px;
+}
+
+.header__title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header__title-icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  background: var(--xy-info-soft);
+  color: var(--xy-info);
+}
+
+.header__title-icon svg {
+  width: 18px;
+  height: 18px;
 }
 .subtitle {
   color: #6b7280;
@@ -990,6 +1010,7 @@ input:checked + .slider:before {
   cursor: not-allowed;
 }
 @media (max-width: 520px) {
+  .header { display: none; }
   .modal-content {
     padding: 20px;
     max-width: calc(100% - 24px);

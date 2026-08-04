@@ -187,7 +187,7 @@ const handleClose = () => {
 }
 
 .modal-container {
-  background: rgba(255,255,255,0.72);
+  background: var(--xy-surface);
   border-radius: 20px;
   width: 100%;
   max-width: 360px;

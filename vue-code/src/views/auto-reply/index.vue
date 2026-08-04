@@ -17,6 +17,7 @@ import {
   updateKeywordRuleMatchMode
 } from '@/api/keywordReply'
 import { showError, showSuccess } from '@/utils'
+import IconChat from '@/components/icons/IconChat.vue'
 import type { Account } from '@/types'
 
 const route = useRoute()
@@ -312,9 +313,9 @@ onMounted(loadAccounts)
 <template>
   <div class="keyword-center-page">
     <header class="page-heading">
-      <div>
+      <div class="auto-reply__intro">
         <p class="eyebrow">关键词规则</p>
-        <h1>关键词回复中心</h1>
+        <div class="auto-reply__title-row"><span class="auto-reply__title-icon"><IconChat /></span><h1>关键词回复中心</h1></div>
         <p>一条规则可填写多个触发词并共用回复内容；未命中时，才会继续使用商品 AI 回复与系统 AI。</p>
       </div>
       <div class="heading-actions">
@@ -481,7 +482,10 @@ onMounted(loadAccounts)
 .page-heading { margin-bottom: 18px; }
 .eyebrow { margin: 0 0 4px; color: #f0a400; font-size: 13px; font-weight: 700; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 27px; line-height: 1.2; letter-spacing: -.4px; }
+h1 { font-size: 20px; line-height: 1.2; letter-spacing: -.4px; }
+.auto-reply__title-row { display: flex; align-items: center; gap: 10px; }
+.auto-reply__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
+.auto-reply__title-icon svg { width: 18px; height: 18px; }
 .page-heading p { margin-top: 8px; color: #6c7d99; font-size: 14px; }
 .heading-actions { display: flex; gap: 10px; }
 .btn { border: 1px solid transparent; border-radius: 10px; padding: 9px 15px; cursor: pointer; font-weight: 650; line-height: 1; transition: .18s ease; }
@@ -552,5 +556,5 @@ select:focus, input:focus, textarea:focus { border-color: #6fa9fa; box-shadow: 0
 .close-btn { width: 30px; height: 30px; border: 0; border-radius: 8px; background: #f3f6f9; color: #6c7d94; cursor: pointer; font-size: 22px; line-height: 1; }
 .image-preview { max-width: 160px; max-height: 160px; margin-top: 4px; border-radius: 9px; object-fit: cover; }
 @media (max-width: 1000px) { .scope-card { grid-template-columns: 1fr 1fr; } .scope-summary { grid-column: span 2; } }
-@media (max-width: 680px) { .page-heading, .panel-heading { align-items: stretch; flex-direction: column; } .heading-actions { display: grid; grid-template-columns: 1fr 1fr; } .scope-card { grid-template-columns: 1fr; } .scope-summary { grid-column: auto; } .rules-panel { padding: 14px; } .rules-grid { grid-template-columns: 1fr; } .rule-card h3 { max-width: 180px; } }
+@media (max-width: 680px) { .auto-reply__intro { display: none; } .page-heading, .panel-heading { align-items: stretch; flex-direction: column; } .heading-actions { display: grid; grid-template-columns: 1fr 1fr; } .scope-card { grid-template-columns: 1fr; } .scope-summary { grid-column: auto; } .rules-panel { padding: 14px; } .rules-grid { grid-template-columns: 1fr; } .rule-card h3 { max-width: 180px; } }
 </style>

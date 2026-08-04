@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, onUnmounted, inject, nextTick } from 'vue'
 import { toast } from '@/utils/toast'
 import { showConfirm } from '@/utils/confirm'
+import IconKey from '@/components/icons/IconKey.vue'
 import {
   getKamiConfigs,
   saveKamiConfig,
@@ -885,7 +886,7 @@ onUnmounted(() => {
     <!-- ===== 桌面端 ===== -->
     <template v-else>
       <header class="kami-page__header">
-        <h1 class="kami-page__title">卡券管理</h1>
+        <div class="kami-page__title-row"><span class="kami-page__title-icon"><IconKey /></span><h1 class="kami-page__title">卡券管理</h1></div>
         <div class="kami-page__actions">
           <span class="kami-page__shared-hint">所有账号共享同一套卡券库存</span>
           <button class="btn-primary" @click="showCreateDialog = true">
@@ -1369,8 +1370,8 @@ onUnmounted(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  background: rgba(255,255,255,0.55);
+  padding: 0;
+  background: transparent;
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -1389,6 +1390,10 @@ onUnmounted(() => {
   color: #1c1c1e;
   margin: 0;
 }
+
+.kami-page__title-row { display: flex; align-items: center; gap: 10px; }
+.kami-page__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
+.kami-page__title-icon svg { width: 18px; height: 18px; }
 .kami-page__actions {
   display: flex;
   align-items: center;
@@ -1499,9 +1504,7 @@ onUnmounted(() => {
 }
 
 .kami-table th {
-  background: rgba(255,255,255,0.55);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface-hover);
   padding: 12px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -1726,8 +1729,6 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.20);
-  backdrop-filter: blur(28px) saturate(1.8);
-  -webkit-backdrop-filter: blur(28px) saturate(1.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1736,9 +1737,7 @@ onUnmounted(() => {
 }
 
 .modal-container {
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(40px) saturate(2);
-  -webkit-backdrop-filter: blur(40px) saturate(2);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.75);
   border-radius: 20px;
   width: 100%;
@@ -2069,7 +2068,7 @@ onUnmounted(() => {
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
   font-size: 13px;
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface);
   color: #1c1c1e;
   transition: border-color 0.15s ease;
   box-sizing: border-box;
@@ -2093,7 +2092,7 @@ onUnmounted(() => {
   font-size: 13px;
   line-height: 1.5;
   resize: vertical;
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface);
   color: #1c1c1e;
   font-family: inherit;
   box-sizing: border-box;
@@ -2148,7 +2147,7 @@ onUnmounted(() => {
   height: 20px;
   left: 2px;
   top: 2px;
-  background: rgba(255,255,255,0.55);
+  background: #fff;
   border-radius: 50%;
   transition: transform 0.2s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -2219,9 +2218,7 @@ onUnmounted(() => {
 
 .btn-secondary {
   color: #0A84FF;
-  background: rgba(255,255,255,0.70);
-  backdrop-filter: blur(16px) saturate(1.6);
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  background: var(--xy-surface);
   border: 1px solid rgba(255,255,255,0.85);
   box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
 }
@@ -2234,8 +2231,6 @@ onUnmounted(() => {
 
 .btn-primary {
   background: rgba(10,132,255,0.85);
-  backdrop-filter: blur(20px) saturate(1.8);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
   color: #fff;
   border: 1px solid rgba(255,255,255,0.35);
   box-shadow: 0 4px 16px rgba(10,132,255,0.35), 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
@@ -2298,7 +2293,7 @@ onUnmounted(() => {
 }
 .btn-primary:active, .btn-default:active, .btn-success:active, .btn-warning:active, .btn-danger:active { opacity: .80; transform: scale(.96); }
 .btn-primary { background: rgba(10,132,255,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 4px 16px rgba(10,132,255,0.35), 0 8px 32px rgba(0,0,0,0.08); }
-.btn-default { background: rgba(255,255,255,0.70); color: #0A84FF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
+.btn-default { background: var(--xy-surface); color: #0A84FF; border: 1px solid var(--xy-border); box-shadow: var(--xy-shadow-sm); }
 .btn-success { background: rgba(48,209,88,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
 .btn-warning { background: rgba(255,159,10,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
 .btn-danger { color: #FF453A; background: rgba(255,69,58,0.15); border: 1px solid rgba(255,69,58,0.2); }
@@ -2315,7 +2310,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface);
   color: #1c1c1e;
   font-size: 13px;
   outline: none;
@@ -2328,7 +2323,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
-  background: rgba(255,255,255,0.55);
+  background: var(--xy-surface);
   color: #1c1c1e;
   font-size: 13px;
   outline: none;
@@ -2371,6 +2366,7 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 @media (max-width: 700px) {
+  .kami-mobile__header-top h1 { display: none; }
   .modal-overlay { padding: 10px; }
   .modal-container--wide { max-height: 92vh; }
   .related-goods__grid { grid-template-columns: 1fr; height: auto; min-height: 0; overflow-y: auto; }

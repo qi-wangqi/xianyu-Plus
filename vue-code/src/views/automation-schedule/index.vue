@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue'
 import { getAutomationScheduleTasks, saveAutomationScheduleTasks, type AutomationScheduleTask } from '@/api/automation-schedule'
 import IconCheck from '@/components/icons/IconCheck.vue'
 import IconRefresh from '@/components/icons/IconRefresh.vue'
+import IconClock from '@/components/icons/IconClock.vue'
 import { toast } from '@/utils/toast'
 
 defineOptions({ name: 'AutomationSchedulePage' })
@@ -52,8 +53,8 @@ onMounted(loadTasks)
 <template>
   <div class="automation-schedule-page">
     <header class="page-header">
-      <div>
-        <h1>定时任务</h1>
+      <div class="automation-schedule__intro">
+        <div class="automation-schedule__title-row"><span class="automation-schedule__title-icon"><IconClock /></span><h1>定时任务</h1></div>
         <p>设置业务自动化的检查间隔。保存后立即生效，无需重启服务。</p>
       </div>
       <div class="page-header__actions">
@@ -94,9 +95,12 @@ onMounted(loadTasks)
 </template>
 
 <style scoped>
-.automation-schedule-page { max-width: 1560px; margin: 0 auto; padding: 30px 32px 42px; }
+.automation-schedule-page { padding: 0; }
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
-.page-header h1 { margin: 0; color: #14213b; font-size: 26px; line-height: 1.25; }
+.page-header h1 { margin: 0; color: #14213b; font-size: 20px; line-height: 1.25; }
+.automation-schedule__title-row { display: flex; align-items: center; gap: 10px; }
+.automation-schedule__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
+.automation-schedule__title-icon svg { width: 18px; height: 18px; }
 .page-header p { margin: 7px 0 0; color: #687792; font-size: 14px; }
 .page-header__actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .schedule-action { min-width: 112px; height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 15px; border: 1px solid transparent; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1; cursor: pointer; transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease; }
@@ -122,6 +126,6 @@ onMounted(loadTasks)
 .task-card small { display: block; margin-top: 8px; white-space: nowrap; }
 .reset-link { margin-top: 7px; padding: 0; border: 0; background: transparent; color: #2879e7; cursor: pointer; font-size: 12px; }
 .empty-state { grid-column: 1 / -1; padding: 52px 20px; border: 1px dashed #dce3ee; border-radius: 12px; color: #8a96aa; text-align: center; }
-@media (max-width: 980px) { .automation-schedule-page { padding: 24px 18px; } .task-grid { grid-template-columns: 1fr; } }
-@media (max-width: 620px) { .page-header, .task-card { flex-direction: column; } .page-header__actions { width: 100%; } .schedule-action { flex: 1; } .task-card__setting { width: 100%; } }
+@media (max-width: 980px) { .automation-schedule-page { padding: 0; } .task-grid { grid-template-columns: 1fr; } }
+@media (max-width: 620px) { .automation-schedule__intro { display: none; } .page-header, .task-card { flex-direction: column; } .page-header__actions { width: 100%; } .schedule-action { flex: 1; } .task-card__setting { width: 100%; } }
 </style>

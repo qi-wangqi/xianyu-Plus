@@ -6,11 +6,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: var(--xy-space-4);
-  padding-top: env(safe-area-inset-top, var(--xy-space-4));
-  padding-bottom: env(safe-area-inset-bottom, var(--xy-space-4));
-  padding-left: max(var(--xy-space-4), env(safe-area-inset-left, var(--xy-space-4)));
-  padding-right: max(var(--xy-space-4), env(safe-area-inset-right, var(--xy-space-4)));
+  padding: 0;
   background: transparent;
   overflow: hidden;
 }
@@ -567,6 +563,6 @@
 }
 
 @media screen and (max-width: 480px) {
-  .goods { padding: var(--xy-space-2); }
+  .goods { padding: 0; }
   .goods__select { height: 34px; font-size: 12px; min-width: 100px; }
 }
