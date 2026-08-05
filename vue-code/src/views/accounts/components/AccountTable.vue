@@ -359,7 +359,7 @@ const getStatusDescription = (status: number) => {
 }
 
 .auto-switch:hover {
-  border-color: var(--xy-info);
+  background: var(--xy-surface-hover);
 }
 
 .auto-switch--on {

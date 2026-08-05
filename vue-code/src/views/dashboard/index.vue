@@ -7,6 +7,7 @@ import IconMessage from '@/components/icons/IconMessage.vue'
 import IconRefresh from '@/components/icons/IconRefresh.vue'
 import IconTruck from '@/components/icons/IconTruck.vue'
 import IconChart from '@/components/icons/IconChart.vue'
+import IconPackage from '@/components/icons/IconPackage.vue'
 import type { DeliveryRecordVO } from '@/api/order'
 import type { Account } from '@/types'
 import { useDashboard } from './useDashboard'
@@ -82,13 +83,12 @@ const deliveryOrderCount = computed(() => recentTrend.value.reduce((sum, item) =
 const deliveryRevenue = computed(() => recentTrend.value.reduce((sum, item) => sum + item.revenue, 0))
 const dailyAverageOrderCount = computed(() => Math.round(deliveryOrderCount.value / trendDays.value))
 
-const reminders = computed(() => [
-  { key: 'orders', count: pendingOrderCount.value, text: '笔商家待处理订单', tone: 'yellow', path: '/orders' },
-  { key: 'messages', count: Number(stats.unreadMessageCount || 0), text: '条未读买家消息', tone: 'blue', path: '/messages' },
-  { key: 'review', count: Number(stats.reviewRequiredCount || 0), text: '项任务等待人工复核', tone: 'red', path: '/order-automation' },
-  { key: 'exceptions', count: exceptionCount.value, text: '项自动化异常需要处理', tone: 'red', path: '/order-automation' },
-  { key: 'kami', count: Number(stats.lowStockConfigCount || 0), text: '个商品卡密库存不足', tone: 'gray', path: '/kami-config' }
-].filter(item => item.count > 0))
+const todoItems = computed(() => [
+  { key: 'orders', label: '待处理订单', count: pendingOrderCount.value, desc: '待发货、自提待交付、异常或人工介入', tone: 'amber', path: '/orders', icon: IconClipboard },
+  { key: 'messages', label: '未读消息', count: Number(stats.unreadMessageCount || 0), desc: '需要人工查看的买家消息', tone: 'blue', path: '/messages', icon: IconMessage },
+  { key: 'exceptions', label: '自动化异常', count: exceptionCount.value, desc: '自动化执行中的异常与重试', tone: 'red', path: '/order-automation', icon: IconAlert },
+  { key: 'kami', label: '卡密库存不足', count: Number(stats.lowStockConfigCount || 0), desc: '库存低于预警线的商品数量', tone: 'gray', path: '/kami-config', icon: IconPackage }
+])
 
 const money = (value: number) => Number(value || 0).toLocaleString('zh-CN', {
   minimumFractionDigits: 2,
@@ -130,92 +130,119 @@ onMounted(() => {
   <div class="merchant-dashboard" :aria-busy="loading">
     <header class="merchant-dashboard__header">
       <div class="merchant-dashboard__intro">
-        <span class="dashboard-eyebrow">商家经营中心 · TODAY</span>
         <div class="merchant-dashboard__title-row"><span class="merchant-dashboard__title-icon"><IconChart /></span><h1>运营总览</h1></div>
-        <p>核心经营数据、商家待办与账号风险，一屏集中处理。</p>
       </div>
       <div class="dashboard-header__actions">
-        <button class="button button--secondary" :disabled="loading" @click="loadStatistics">
+        <button class="xy-button xy-button--secondary" :disabled="loading" @click="loadStatistics">
           <IconRefresh />{{ loading ? '刷新中…' : '刷新数据' }}
         </button>
-        <button class="button button--primary" @click="go('/orders')">
+        <button class="xy-button xy-button--primary" @click="go('/orders')">
           <IconClipboard />订单管理
         </button>
       </div>
     </header>
 
-    <section class="metric-grid" aria-label="今日经营指标">
-      <article class="metric-card metric-card--revenue">
-        <span class="metric-card__icon metric-card__icon--amber">¥</span>
-        <div><span>今日成交额</span><strong>¥{{ money(stats.todayRevenue) }}</strong><small>已完成交付订单的金额</small></div>
-      </article>
-      <article class="metric-card metric-card--action metric-card--orders" @click="go('/orders')">
-        <span class="metric-card__icon metric-card__icon--blue"><IconClipboard /></span>
-        <div><span>今日订单</span><strong>{{ stats.todayOrderCount }}</strong><small>今日已成交的订单数量</small></div>
-      </article>
-      <article class="metric-card metric-card--action metric-card--pending" @click="go('/orders')">
-        <span class="metric-card__icon metric-card__icon--amber"><IconClipboard /></span>
-        <div><span>待处理订单</span><strong>{{ pendingOrderCount }}</strong><small>待发货、自提待交付、异常或人工介入</small></div>
-      </article>
-      <article class="metric-card metric-card--action metric-card--messages" @click="go('/messages')">
-        <span class="metric-card__icon metric-card__icon--blue"><IconMessage /></span>
-        <div><span>未读消息</span><strong>{{ stats.unreadMessageCount }}</strong><small>需要人工查看的买家消息</small></div>
-      </article>
-      <article class="metric-card metric-card--action metric-card--exceptions" @click="go('/order-automation')">
-        <span class="metric-card__icon metric-card__icon--red"><IconAlert /></span>
-        <div><span>异常提醒</span><strong>{{ exceptionCount }}</strong><small>自动化执行中的异常与重试</small></div>
-      </article>
+    <!-- 账号状态 -->
+    <section class="dashboard-group" aria-label="账号状态">
+      <div class="dashboard-group__heading">
+        <h2>账号状态</h2>
+        <span>使用账号备注区分多账号。</span>
+      </div>
+      <div v-if="visibleAccounts.length" class="account-status-card">
+        <button v-for="account in visibleAccounts" :key="account.id" type="button" class="account-status-item" @click="go('/accounts')">
+          <span class="account-avatar">
+            <img v-if="account.avatarUrl" :src="account.avatarUrl" alt="闲鱼头像" />
+            <span v-else>{{ (account.accountNote || account.unb || '账').slice(0, 1) }}</span>
+          </span>
+          <span class="account-status-item__main">
+            <strong>{{ account.accountNote || '添加备注' }}</strong>
+            <small>{{ accountIdentity(account) }}</small>
+            <span class="account-automation">
+              <i class="account-auto-badge" :class="{ 'account-auto-badge--on': account.autoRateEnabled === 1 }">评价 {{ account.autoRateEnabled === 1 ? '开' : '关' }}</i>
+              <i class="account-auto-badge" :class="{ 'account-auto-badge--on': account.autoAskFlower === 1 }">小红花 {{ account.autoAskFlower === 1 ? '开' : '关' }}</i>
+              <i class="account-auto-badge" :class="{ 'account-auto-badge--on': account.itemPolishEnabled === 1 }">擦亮 {{ account.itemPolishEnabled === 1 ? '开' : '关' }}</i>
+            </span>
+          </span>
+          <span class="account-state">
+            <i :class="`account-state__dot account-state__dot--${accountState(account).tone}`"></i>
+            <em :class="`account-state__text account-state__text--${accountState(account).tone}`">{{ accountState(account).text }}</em>
+          </span>
+        </button>
+        <button v-if="accounts.length > visibleAccounts.length" class="accounts-more" type="button" @click="go('/accounts')">查看全部账号（{{ accounts.length }}）</button>
+      </div>
+      <div v-else class="side-empty">尚未接入账号</div>
     </section>
 
-    <section class="dashboard-content-grid" aria-label="商家待办与账号状态">
-      <article class="dashboard-panel dashboard-panel--orders">
-        <div class="panel-heading">
-          <div><h2>待处理订单 <small>({{ pendingOrderCount }})</small></h2><p>仅展示已同步的商家待办；买家待付款不会计入。</p></div>
-          <button class="button button--compact" type="button" @click="go('/orders')">查看全部</button>
-        </div>
-        <div v-if="pendingOrders.length" class="todo-table-wrap">
-          <table class="todo-table">
-            <thead><tr><th>买家</th><th>商品信息</th><th>账号</th><th>订单状态</th><th>金额</th><th>操作</th></tr></thead>
-            <tbody>
-              <tr v-for="order in pendingOrders" :key="order.id">
-                <td><strong>{{ order.buyerUserName || '买家信息同步中' }}</strong><small>{{ order.orderCreateTime || order.createTime || '-' }}</small></td>
-                <td><strong class="todo-table__goods">{{ orderDescription(order) }}</strong></td>
-                <td><span class="account-chip">{{ accountLabel(order.xianyuAccountId) }}</span></td>
-                <td><span class="status-chip" :class="`status-chip--${orderState(order).tone}`">{{ orderState(order).text }}</span></td>
-                <td><strong>¥{{ order.totalPrice || '-' }}</strong></td>
-                <td><button class="table-action" type="button" @click="goOrder(order)">去处理</button></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <div v-else class="dashboard-empty"><IconClipboard /><strong>当前没有待处理订单</strong><span>新的商家待办会在同步后显示在这里。</span></div>
-      </article>
-
-      <aside class="dashboard-side-column">
-        <article class="dashboard-panel dashboard-panel--accounts">
-          <div class="panel-heading"><div><h2>账号状态</h2><p>使用账号备注区分多账号。</p></div><button class="dashboard-link" type="button" @click="go('/accounts')">管理账号</button></div>
-          <div v-if="visibleAccounts.length" class="account-status-list">
-            <button v-for="account in visibleAccounts" :key="account.id" type="button" class="account-status-item" @click="go('/accounts')">
-              <span class="account-avatar">{{ (account.accountNote || account.unb || '账').slice(0, 1) }}</span>
-              <span class="account-status-item__main"><strong>{{ account.accountNote || '添加备注' }}</strong><small>{{ accountIdentity(account) }}</small></span>
-              <span class="account-state" :class="`account-state--${accountState(account).tone}`">{{ accountState(account).text }}</span>
-            </button>
+    <!-- 待办组 -->
+    <section class="dashboard-group" aria-label="待办">
+      <div class="dashboard-group__heading">
+        <h2>待办</h2>
+        <span>需要你处理的订单、消息与库存问题</span>
+      </div>
+      <div class="todo-grid">
+        <button
+          v-for="item in todoItems"
+          :key="item.key"
+          type="button"
+          class="todo-card"
+          :class="`todo-card--${item.tone}`"
+          @click="go(item.path)"
+        >
+          <span class="todo-card__icon"><component :is="item.icon" /></span>
+          <div class="todo-card__body">
+            <span class="todo-card__label">{{ item.label }}</span>
+            <strong>{{ item.count }}</strong>
+            <small>{{ item.desc }}</small>
           </div>
-          <div v-else class="side-empty">尚未接入账号</div>
-          <button v-if="accounts.length > visibleAccounts.length" class="accounts-more" type="button" @click="go('/accounts')">查看全部账号（{{ accounts.length }}）</button>
-        </article>
-
-        <article class="dashboard-panel dashboard-panel--reminders">
-          <div class="panel-heading"><div><h2>今日提醒</h2><p>真实待办与库存风险汇总。</p></div><button class="dashboard-link" type="button" @click="go('/order-automation')">查看更多</button></div>
-          <div v-if="reminders.length" class="reminder-list">
-            <button v-for="item in reminders" :key="item.key" type="button" class="reminder-item" @click="go(item.path)">
-              <i :class="`reminder-dot reminder-dot--${item.tone}`"></i><span>有 {{ item.count }} {{ item.text }}</span><strong>去处理</strong>
-            </button>
-          </div>
-          <div v-else class="side-empty">当前没有需要处理的提醒</div>
-        </article>
-      </aside>
+          <span class="todo-card__go">去处理 →</span>
+        </button>
+      </div>
     </section>
+
+    <!-- 经营组 -->
+    <section class="dashboard-group" aria-label="经营">
+      <div class="dashboard-group__heading">
+        <h2>经营</h2>
+        <span>今日成交与交付概况</span>
+      </div>
+      <div class="business-grid">
+        <article class="metric-card metric-card--revenue">
+          <span class="metric-card__icon metric-card__icon--amber">¥</span>
+          <div><span>今日成交额</span><strong>¥{{ money(stats.todayRevenue) }}</strong><small>已完成交付订单的金额</small></div>
+        </article>
+        <article class="metric-card metric-card--orders">
+          <span class="metric-card__icon metric-card__icon--blue"><IconClipboard /></span>
+          <div><span>今日订单</span><strong>{{ stats.todayOrderCount }}</strong><small>今日已成交的订单数量</small></div>
+        </article>
+        <article class="metric-card metric-card--delivery">
+          <span class="metric-card__icon metric-card__icon--blue"><IconTruck /></span>
+          <div><span>今日发货</span><strong>{{ stats.todayDeliveryCount }}</strong><small>今日已完成交付的订单数量</small></div>
+        </article>
+      </div>
+    </section>
+
+    <article class="dashboard-panel dashboard-panel--orders">
+      <div class="panel-heading">
+        <div><h2>待处理订单 <small>({{ pendingOrderCount }})</small></h2><p>仅展示已同步的商家待办；买家待付款不会计入。</p></div>
+        <button class="xy-button xy-button--secondary" type="button" @click="go('/orders')">查看全部</button>
+      </div>
+      <div v-if="pendingOrders.length" class="todo-table-wrap">
+        <table class="todo-table">
+          <thead><tr><th>买家</th><th>商品信息</th><th>账号</th><th>订单状态</th><th>金额</th><th>操作</th></tr></thead>
+          <tbody>
+            <tr v-for="order in pendingOrders" :key="order.id">
+              <td><strong>{{ order.buyerUserName || '买家信息同步中' }}</strong><small>{{ order.orderCreateTime || order.createTime || '-' }}</small></td>
+              <td><strong class="todo-table__goods">{{ orderDescription(order) }}</strong></td>
+              <td><span class="account-chip">{{ accountLabel(order.xianyuAccountId) }}</span></td>
+              <td><span class="status-chip" :class="`status-chip--${orderState(order).tone}`">{{ orderState(order).text }}</span></td>
+              <td><strong>¥{{ order.totalPrice || '-' }}</strong></td>
+              <td><button class="table-action" type="button" @click="goOrder(order)">去处理</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else class="dashboard-empty"><IconClipboard /><strong>当前没有待处理订单</strong><span>新的商家待办会在同步后显示在这里。</span></div>
+    </article>
 
     <section class="dashboard-panel dashboard-panel--chart">
       <div class="panel-heading panel-heading--chart">

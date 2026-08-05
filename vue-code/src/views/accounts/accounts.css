@@ -92,12 +92,11 @@
 }
 
 .accounts-overview__item:hover {
-  border-color: var(--xy-info);
+  background: var(--xy-surface-hover);
   color: var(--xy-info);
 }
 
 .accounts-overview__item--active {
-  border-color: var(--xy-info);
   background: var(--xy-info-soft);
   color: var(--xy-info);
 }
