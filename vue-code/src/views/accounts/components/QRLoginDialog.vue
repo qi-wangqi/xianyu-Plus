@@ -12,6 +12,7 @@ interface Props {
 interface Emits {
   (e: 'update:modelValue', value: boolean): void
   (e: 'success'): void
+  (e: 'manual'): void
 }
 
 const props = defineProps<Props>()
@@ -26,40 +27,85 @@ const qrCodeUrl = ref('')
 const sessionId = ref('')
 const status = ref<QRLoginSession['status']>('pending')
 const statusText = ref('正在生成二维码...')
+const verificationUrl = ref('')
+const isGenerating = ref(false)
+const generationFailed = ref(false)
+const canRegenerate = computed(() => generationFailed.value || ['expired', 'cancelled', 'error', 'not_found'].includes(status.value))
+const showVerificationFallback = computed(() =>
+  status.value === 'verification_required' &&
+  !qrCodeUrl.value &&
+  (statusText.value.includes('失败') || statusText.value.includes('未返回'))
+)
 let pollTimer: number | null = null
+let pollRequestPending = false
+let generationId = 0
+let generatedAt = 0
+let quickExpiryRetries = 0
 
 watch(() => props.modelValue, (newVal) => {
   if (newVal) {
     checkScreenSize()
     window.addEventListener('resize', checkScreenSize)
-    generateQR()
+    quickExpiryRetries = 0
+    resetQRState()
+    void generateQR()
   } else {
     window.removeEventListener('resize', checkScreenSize)
     stopPolling()
+    generationId++
   }
 })
 
-const generateQR = async () => {
+const resetQRState = () => {
+  stopPolling()
+  qrCodeUrl.value = ''
+  sessionId.value = ''
+  status.value = 'pending'
+  statusText.value = '正在生成二维码...'
+  verificationUrl.value = ''
+  generationFailed.value = false
+  generatedAt = 0
+}
+
+const generateQR = async (automaticRetry = false) => {
+  const currentGeneration = ++generationId
+  resetQRState()
+  isGenerating.value = true
   try {
     const response = await generateQRCode()
+    if (currentGeneration !== generationId || !props.modelValue) return
     if (response.code === 0 || response.code === 200) {
       qrCodeUrl.value = response.data?.qrCodeUrl || ''
       sessionId.value = response.data?.sessionId || ''
-      startPolling()
+      if (!response.data?.success || !qrCodeUrl.value || !sessionId.value) {
+        throw new Error(response.data?.message || '二维码数据不完整')
+      }
+      generatedAt = Date.now()
+      statusText.value = '等待扫码...'
+      startPolling(currentGeneration, sessionId.value)
     } else {
       throw new Error(response.msg || '生成二维码失败')
     }
   } catch (error: any) {
+    if (currentGeneration !== generationId || !props.modelValue) return
     console.error('生成二维码失败:', error)
+    generationFailed.value = true
+    statusText.value = automaticRetry ? '二维码仍不可用，请手动重新生成或导入 Cookie' : '生成二维码失败，请重试'
+    showError(statusText.value)
+  } finally {
+    if (currentGeneration === generationId) isGenerating.value = false
   }
 }
 
-const startPolling = () => {
-  if (!sessionId.value) return
+const startPolling = (currentGeneration: number, currentSessionId: string) => {
+  if (!currentSessionId) return
+  stopPolling()
   pollTimer = window.setInterval(async () => {
-    if (!sessionId.value) return
+    if (currentGeneration !== generationId || !props.modelValue || pollRequestPending) return
+    pollRequestPending = true
     try {
-      const response = await getQRCodeStatus(sessionId.value)
+      const response = await getQRCodeStatus(currentSessionId)
+      if (currentGeneration !== generationId || currentSessionId !== sessionId.value) return
       if (response.code === 0 || response.code === 200) {
         const data = response.data
         status.value = data?.status || 'pending'
@@ -73,16 +119,35 @@ const startPolling = () => {
             break
           case 'confirmed':
             statusText.value = '登录成功！正在获取信息...'
+            stopPolling()
             await handleLoginSuccess()
             break
           case 'expired':
             statusText.value = '二维码已过期'
+            stopPolling()
+            if (Date.now() - generatedAt < 30000 && quickExpiryRetries < 1) {
+              quickExpiryRetries++
+              statusText.value = '二维码失效，正在自动换一张...'
+              void generateQR(true)
+            }
+            break
+          case 'verification_required':
+            verificationUrl.value = data.verificationUrl || verificationUrl.value
+            qrCodeUrl.value = data.qrCodeUrl || ''
+            statusText.value = data.message || '正在准备人脸验证二维码...'
+            break
+          case 'cancelled':
+          case 'error':
+          case 'not_found':
+            statusText.value = data.message || '扫码登录未完成，请重新扫码'
             stopPolling()
             break
         }
       }
     } catch (error) {
       console.error('检查登录状态失败:', error)
+    } finally {
+      pollRequestPending = false
     }
   }, 2000)
 }
@@ -92,6 +157,7 @@ const stopPolling = () => {
     clearInterval(pollTimer)
     pollTimer = null
   }
+  pollRequestPending = false
 }
 
 const handleLoginSuccess = async () => {
@@ -142,7 +208,18 @@ const handleLoginSuccess = async () => {
 
 const handleClose = () => {
   stopPolling()
+  generationId++
   emit('update:modelValue', false)
+}
+
+const regenerateQR = () => {
+  quickExpiryRetries = 0
+  void generateQR()
+}
+
+const switchToManual = () => {
+  handleClose()
+  emit('manual')
 }
 </script>
 
@@ -171,19 +248,31 @@ const handleClose = () => {
           </div>
         </div>
         
-        <p class="qr-tip">请使用闲鱼APP扫描二维码登录</p>
+        <p class="qr-tip">{{ status === 'verification_required' ? '请使用闲鱼APP扫描人脸验证二维码' : '请使用闲鱼APP扫描二维码登录' }}</p>
+        <p v-if="status === 'verification_required' && qrCodeUrl" class="face-scan-warning">
+          注意：这是第二次扫码！请再次使用闲鱼APP扫描上方二维码，并完成人脸识别。
+        </p>
         
         <div class="qr-status">
           <div class="status-badge" :class="`status-${status}`">
             {{ statusText }}
           </div>
         </div>
+
+        <a v-if="verificationUrl && showVerificationFallback" class="verification-link" :href="verificationUrl" target="_blank" rel="noopener noreferrer">打开安全验证页面</a>
+        <p v-if="showVerificationFallback" class="verification-tip">自动人脸验证未能启动，可打开平台验证页面；若完成后仍无结果，请改用 Cookie 导入。</p>
         
         <p v-if="sessionId" class="session-id">会话ID: {{ sessionId }}</p>
       </div>
 
       <!-- 弹窗底部按钮 -->
       <div class="ios-sheet-footer">
+        <button v-if="canRegenerate" class="ios-sheet-btn ios-sheet-btn--manual" :disabled="isGenerating" @click="regenerateQR">
+          {{ isGenerating ? '生成中...' : '重新生成二维码' }}
+        </button>
+        <button v-if="status === 'verification_required' || canRegenerate" class="ios-sheet-btn ios-sheet-btn--manual" @click="switchToManual">
+          改用 Cookie 导入
+        </button>
         <button class="ios-sheet-btn ios-sheet-btn--cancel" @click="handleClose">
           取消
         </button>
@@ -353,6 +442,36 @@ const handleClose = () => {
   margin: 12px 0;
 }
 
+.verification-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(0, 122, 255, 0.24);
+  border-radius: 6px;
+  color: #007aff;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.verification-tip {
+  margin: 8px 0 0;
+  color: rgba(28, 28, 30, 0.58);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.face-scan-warning {
+  margin: 0 0 12px;
+  color: #d70015;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.55;
+  text-align: center;
+}
+
 .status-badge {
   padding: 8px 16px;
   border-radius: 20px;
@@ -390,10 +509,14 @@ const handleClose = () => {
   padding: 12px 16px;
   border-top: 0.5px solid rgba(60,60,67,.12);
   background: transparent;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .ios-sheet-btn {
-  width: 100%;
+  flex: 1 1 130px;
+  min-width: 0;
   height: 48px;
   border: none;
   border-radius: 12px;
@@ -402,6 +525,11 @@ const handleClose = () => {
   cursor: pointer;
   transition: all 0.2s;
   -webkit-tap-highlight-color: transparent;
+}
+
+.ios-sheet-btn--manual {
+  color: #007aff;
+  border-color: rgba(0, 122, 255, 0.28);
 }
 
 .ios-sheet-btn--cancel {
@@ -466,6 +594,7 @@ const handleClose = () => {
 
   .ios-sheet-footer {
     padding: 10px 12px;
+    flex-direction: column;
   }
 
   .ios-sheet-btn {

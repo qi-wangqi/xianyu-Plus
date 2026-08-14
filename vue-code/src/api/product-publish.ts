@@ -9,6 +9,17 @@ export interface ProductPublishImage {
 export interface ProductPublishProperty {
   propertyId: string
   valueKey: string
+  propertyName?: string
+  valueName?: string
+  channelCategoryId?: string
+  taobaoCategoryId?: string
+}
+
+export interface ProductPublishSkuSpec {
+  name: string
+  price: number
+  originalPrice?: number
+  quantity: number
 }
 
 export interface ProductPublishRequest {
@@ -16,9 +27,11 @@ export interface ProductPublishRequest {
   requestId: string
   title: string
   description: string
-  price: number
+  price?: number
   originalPrice?: number
-  quantity: number
+  quantity?: number
+  skuPropertyName?: string
+  skuSpecs?: ProductPublishSkuSpec[]
   deliveryMode: 'FREE' | 'FLAT' | 'NONE' | 'SELF_PICKUP'
   postFee?: number
   acknowledged: boolean

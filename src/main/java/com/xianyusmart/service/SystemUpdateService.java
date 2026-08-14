@@ -51,7 +51,7 @@ public class SystemUpdateService {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
 
-    @Value("${UPDATE_GITHUB_REPOSITORY:najiuwanan/xianyu-Plus}")
+    @Value("${UPDATE_GITHUB_REPOSITORY:najiuwanan511/xianyu-Plus}")
     private String repository;
 
     @Value("${APP_GIT_SHA:unknown}")
@@ -166,14 +166,22 @@ public class SystemUpdateService {
                 status.put("message", "更新任务已中断，可重新尝试");
             }
 
+            // The host agent removes request.json after a successful update. Do
+            // not keep a completed 100% task visible forever after the app restarts.
+            boolean completed = !requestPending && "SUCCESS".equals(state);
+            if (completed) {
+                state = "IDLE";
+            }
+
             response.setTaskId(stringValue(status.get("taskId"), null));
             response.setVersion(stringValue(status.get("version"), null));
             response.setStatus(state);
-            response.setProgress(intValue(status.get("progress"), 0));
-            response.setMessage(stringValue(status.get("message"),
-                    available ? "暂无在线更新任务" : "在线更新代理尚未安装"));
-            response.setDownloadedBytes(longValue(status.get("downloadedBytes"), 0L));
-            response.setTotalBytes(longValue(status.get("totalBytes"), 0L));
+            response.setProgress(completed ? 0 : intValue(status.get("progress"), 0));
+            response.setMessage(completed
+                    ? "暂无在线更新任务"
+                    : stringValue(status.get("message"), available ? "暂无在线更新任务" : "在线更新代理尚未安装"));
+            response.setDownloadedBytes(completed ? 0L : longValue(status.get("downloadedBytes"), 0L));
+            response.setTotalBytes(completed ? 0L : longValue(status.get("totalBytes"), 0L));
             response.setRequestedAt(stringValue(status.get("requestedAt"), null));
             response.setUpdatedAt(stringValue(status.get("updatedAt"), null));
             response.setActive(requestPending && ACTIVE_UPDATE_STATUSES.contains(state));
@@ -369,7 +377,7 @@ public class SystemUpdateService {
     }
     private void fetchLatestVersion(String normalizedRepository, SystemUpdateStatusRespDTO status) {
         try {
-            String releasesUrl = "https://api.github.com/repos/" + normalizedRepository + "/releases?per_page=100";
+            String releasesUrl = "https://api.github.com/repos/" + normalizedRepository + "/releases/latest";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(releasesUrl))
                     .timeout(Duration.ofSeconds(8))
@@ -379,23 +387,15 @@ public class SystemUpdateService {
                     .build();
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 200) {
-                JsonNode releases = objectMapper.readTree(response.body());
-                if (releases.isArray() && !releases.isEmpty()) {
-                    String latest = "";
-                    String latestUrl = "";
-                    for (JsonNode release : releases) {
-                        if (release.path("draft").asBoolean(false) || release.path("prerelease").asBoolean(false)) {
-                            continue;
+                JsonNode release = objectMapper.readTree(response.body());
+                if (!release.path("draft").asBoolean(false) && !release.path("prerelease").asBoolean(false)) {
+                    String latest = normalizeVersion(release.path("tag_name").asText(""));
+                    if (isSemanticVersion(latest)) {
+                        status.setLatestVersion(latest);
+                        String latestUrl = release.path("html_url").asText("");
+                        if (!latestUrl.isBlank()) {
+                            status.setUpdateUrl(latestUrl);
                         }
-                        String candidate = normalizeVersion(release.path("tag_name").asText(""));
-                        if (isSemanticVersion(candidate) && (latest.isBlank() || compareVersions(candidate, latest) > 0)) {
-                            latest = candidate;
-                            latestUrl = release.path("html_url").asText("");
-                        }
-                    }
-                    status.setLatestVersion(latest);
-                    if (!latestUrl.isBlank()) {
-                        status.setUpdateUrl(latestUrl);
                     }
                 }
             }
@@ -497,6 +497,16 @@ public class SystemUpdateService {
     private void applyBundledReleaseNotes(SystemUpdateStatusRespDTO status) {
         if (status.getUpdateHighlights() != null && !status.getUpdateHighlights().isEmpty()) return;
         String version = normalizeVersion(status.getLatestVersion());
+        if ("2.3.0".equals(version)) {
+            status.setUpdateHighlights(List.of(
+                    "每个正常账号随机每5至8小时自动执行一次完整连接修复",
+                    "多账号进入全局错峰队列，任意两个账号至少间隔1小时",
+                    "完整修复依次刷新H5 Token和WebSocket Token，再断开旧连接并重连",
+                    "禁用账号或等待安全验证的账号自动跳过，避免重复触发风控",
+                    "扫码登录与凭证更新的人脸二维码增加红色第二次扫码提示"
+            ));
+            return;
+        }
         if ("2.2.8".equals(version)) {
             status.setUpdateHighlights(List.of(
                     "商品配置始终显示多规格发货区域，并提供单商品重新同步规格入口",

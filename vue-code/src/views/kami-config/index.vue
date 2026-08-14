@@ -2,7 +2,9 @@
 import { ref, computed, onMounted, onUnmounted, inject, nextTick } from 'vue'
 import { toast } from '@/utils/toast'
 import { showConfirm } from '@/utils/confirm'
-import IconKey from '@/components/icons/IconKey.vue'
+import { getAccountList } from '@/api/account'
+import { uploadImage } from '@/api/image'
+import type { Account } from '@/types'
 import {
   getKamiConfigs,
   saveKamiConfig,
@@ -47,11 +49,16 @@ const showApiDialog = ref(false)
 const apiSaving = ref(false)
 const apiTesting = ref(false)
 const apiTestResult = ref('')
+const deliveryImageInput = ref<HTMLInputElement | null>(null)
+const deliveryImageUploading = ref(false)
+const uploadAccounts = ref<Account[]>([])
+const deliveryImageUploadAccountId = ref<number | null>(null)
 const apiForm = ref({
   aliasName: '',
   sourceType: 2,
   fixedContent: '',
   deliveryTemplate: '',
+  deliveryImageUrl: '',
   importContent: '',
   apiUrl: '',
   apiMethod: 'POST' as 'GET' | 'POST',
@@ -252,6 +259,18 @@ const loadKamiConfigs = async () => {
   }
 }
 
+const loadUploadAccounts = async () => {
+  try {
+    const response = await getAccountList()
+    uploadAccounts.value = response.data?.accounts || []
+    if (!deliveryImageUploadAccountId.value && uploadAccounts.value[0]) {
+      deliveryImageUploadAccountId.value = uploadAccounts.value[0].id
+    }
+  } catch (error) {
+    console.error('加载图片上传账号失败', error)
+  }
+}
+
 const loadKamiItems = async () => {
   selectedKamiItemIds.value = []
   if (!selectedConfigId.value || !isLocalSource.value) {
@@ -314,6 +333,7 @@ const handleCreate = async () => {
             sourceType: requestedSource,
             fixedContent: '',
             deliveryTemplate: '',
+            deliveryImageUrl: '',
             importContent: '',
             apiUrl: '',
             apiMethod: 'POST',
@@ -339,12 +359,14 @@ const handleCreate = async () => {
 
 const openApiDialog = () => {
   if (!selectedConfig.value) return
+  void loadUploadAccounts()
   const config = selectedConfig.value
   apiForm.value = {
     aliasName: config.aliasName || '',
     sourceType: config.sourceType || 1,
     fixedContent: config.fixedContent || '',
     deliveryTemplate: config.deliveryTemplate || '',
+    deliveryImageUrl: config.deliveryImageUrl || '',
     importContent: '',
     apiUrl: config.apiUrl || '',
     apiMethod: (config.apiMethod === 'GET' ? 'GET' : 'POST'),
@@ -355,6 +377,45 @@ const openApiDialog = () => {
   }
   apiTestResult.value = ''
   showApiDialog.value = true
+}
+
+const chooseDeliveryImage = () => deliveryImageInput.value?.click()
+
+const uploadDeliveryImage = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  const accountId = deliveryImageUploadAccountId.value
+  if (!file) return
+  if (!accountId) {
+    toast.warning('请先选择用于上传图片的闲鱼账号')
+    input.value = ''
+    return
+  }
+  if (!file.type.startsWith('image/')) {
+    toast.warning('请选择图片文件')
+    input.value = ''
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    toast.warning('图片不能超过 10MB')
+    input.value = ''
+    return
+  }
+  deliveryImageUploading.value = true
+  try {
+    const response = await uploadImage(accountId, file)
+    if ((response.code === 0 || response.code === 200) && response.data) {
+      apiForm.value.deliveryImageUrl = response.data
+      toast.success('发货图片上传成功')
+    } else {
+      throw new Error(response.msg || '图片上传失败')
+    }
+  } catch (error) {
+    toast.error(error instanceof Error ? error.message : '图片上传失败')
+  } finally {
+    deliveryImageUploading.value = false
+    input.value = ''
+  }
 }
 
 const handleTestApi = async () => {
@@ -411,6 +472,7 @@ const handleSaveApi = async () => {
       aliasName: apiForm.value.aliasName.trim(),
       sourceType: apiForm.value.sourceType,
       deliveryTemplate: apiForm.value.deliveryTemplate.trim(),
+      deliveryImageUrl: apiForm.value.deliveryImageUrl.trim(),
       ...(apiForm.value.sourceType === 3 ? {
         fixedContent: apiForm.value.fixedContent
       } : {}),
@@ -743,6 +805,7 @@ onMounted(() => {
   window.addEventListener('resize', checkScreenSize)
   if (setHeaderContent) setHeaderContent(null)
   loadKamiConfigs()
+  void loadUploadAccounts()
 })
 
 onUnmounted(() => {
@@ -886,7 +949,7 @@ onUnmounted(() => {
     <!-- ===== 桌面端 ===== -->
     <template v-else>
       <header class="kami-page__header">
-        <div class="kami-page__title-row"><span class="kami-page__title-icon"><IconKey /></span><h1 class="kami-page__title">卡券管理</h1></div>
+        <h1 class="kami-page__title">卡券管理</h1>
         <div class="kami-page__actions">
           <span class="kami-page__shared-hint">所有账号共享同一套卡券库存</span>
           <button class="btn-primary" @click="showCreateDialog = true">
@@ -1197,6 +1260,26 @@ onUnmounted(() => {
                       </button>
                     </div>
                   </div>
+                  <div class="form-row">
+                    <label class="form-label">自动发货图片</label>
+                    <div class="delivery-image-control">
+                      <input ref="deliveryImageInput" type="file" accept="image/*" class="delivery-image-control__input" @change="uploadDeliveryImage" />
+                      <div class="delivery-image-control__actions">
+                        <select v-model.number="deliveryImageUploadAccountId" class="native-select" :disabled="deliveryImageUploading || uploadAccounts.length === 0">
+                          <option :value="null" disabled>选择上传账号</option>
+                          <option v-for="account in uploadAccounts" :key="account.id" :value="account.id">
+                            {{ account.accountNote || account.unb || `账号 #${account.id}` }}
+                          </option>
+                        </select>
+                        <button type="button" class="btn btn-secondary btn-sm" :disabled="deliveryImageUploading || uploadAccounts.length === 0" @click="chooseDeliveryImage">
+                          {{ deliveryImageUploading ? '上传中…' : (apiForm.deliveryImageUrl ? '更换图片' : '上传图片') }}
+                        </button>
+                        <button v-if="apiForm.deliveryImageUrl" type="button" class="btn btn-danger btn-sm" :disabled="deliveryImageUploading" @click="apiForm.deliveryImageUrl = ''">移除</button>
+                      </div>
+                      <img v-if="apiForm.deliveryImageUrl" :src="apiForm.deliveryImageUrl" class="delivery-image-control__preview" alt="自动发货图片预览" />
+                    </div>
+                    <p class="form-hint">可选。发货文字完成后会发送此图片；商品单独设置发货图片时，以商品图片为准。</p>
+                  </div>
                   <p class="form-hint">使用 <code>######</code> 分隔，可按顺序拆成多条消息发送。旧模板中的 <code>{kmKey}</code> 仍然兼容。</p>
                 </div>
               </div>
@@ -1370,8 +1453,8 @@ onUnmounted(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  padding: 0;
-  background: transparent;
+  padding: 16px;
+  background: rgba(255,255,255,0.55);
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -1390,10 +1473,6 @@ onUnmounted(() => {
   color: #1c1c1e;
   margin: 0;
 }
-
-.kami-page__title-row { display: flex; align-items: center; gap: 10px; }
-.kami-page__title-icon { width: 32px; height: 32px; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--xy-info-soft); color: var(--xy-info); }
-.kami-page__title-icon svg { width: 18px; height: 18px; }
 .kami-page__actions {
   display: flex;
   align-items: center;
@@ -1504,7 +1583,9 @@ onUnmounted(() => {
 }
 
 .kami-table th {
-  background: var(--xy-surface-hover);
+  background: rgba(255,255,255,0.55);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
   padding: 12px 16px;
   font-size: 13px;
   font-weight: 600;
@@ -1729,6 +1810,8 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   background: rgba(0,0,0,0.20);
+  backdrop-filter: blur(28px) saturate(1.8);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1737,7 +1820,9 @@ onUnmounted(() => {
 }
 
 .modal-container {
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(40px) saturate(2);
+  -webkit-backdrop-filter: blur(40px) saturate(2);
   border: 1px solid rgba(255,255,255,0.75);
   border-radius: 20px;
   width: 100%;
@@ -1809,6 +1894,22 @@ onUnmounted(() => {
   background: rgba(10,132,255,.08);
   color: #0969b8;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.delivery-image-control {
+  flex: 1 1 calc(100% - 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.delivery-image-control__input { display: none; }
+.delivery-image-control__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.delivery-image-control__preview {
+  width: min(220px, 100%);
+  max-height: 220px;
+  object-fit: cover;
+  border: 1px solid rgba(60,60,67,.14);
+  border-radius: 8px;
+  background: rgba(60,60,67,.05);
 }
 .delivery-template-guide {
   flex: 1 1 calc(100% - 80px);
@@ -2068,7 +2169,7 @@ onUnmounted(() => {
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
   font-size: 13px;
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.55);
   color: #1c1c1e;
   transition: border-color 0.15s ease;
   box-sizing: border-box;
@@ -2092,7 +2193,7 @@ onUnmounted(() => {
   font-size: 13px;
   line-height: 1.5;
   resize: vertical;
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.55);
   color: #1c1c1e;
   font-family: inherit;
   box-sizing: border-box;
@@ -2147,7 +2248,7 @@ onUnmounted(() => {
   height: 20px;
   left: 2px;
   top: 2px;
-  background: #fff;
+  background: rgba(255,255,255,0.55);
   border-radius: 50%;
   transition: transform 0.2s ease;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
@@ -2218,7 +2319,9 @@ onUnmounted(() => {
 
 .btn-secondary {
   color: #0A84FF;
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.70);
+  backdrop-filter: blur(16px) saturate(1.6);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
   border: 1px solid rgba(255,255,255,0.85);
   box-shadow: 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
 }
@@ -2231,6 +2334,8 @@ onUnmounted(() => {
 
 .btn-primary {
   background: rgba(10,132,255,0.85);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
   color: #fff;
   border: 1px solid rgba(255,255,255,0.35);
   box-shadow: 0 4px 16px rgba(10,132,255,0.35), 0 8px 32px rgba(0,0,0,0.08), 0 1.5px 4px rgba(0,0,0,0.04);
@@ -2293,7 +2398,7 @@ onUnmounted(() => {
 }
 .btn-primary:active, .btn-default:active, .btn-success:active, .btn-warning:active, .btn-danger:active { opacity: .80; transform: scale(.96); }
 .btn-primary { background: rgba(10,132,255,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); box-shadow: 0 4px 16px rgba(10,132,255,0.35), 0 8px 32px rgba(0,0,0,0.08); }
-.btn-default { background: var(--xy-surface); color: #0A84FF; border: 1px solid var(--xy-border); box-shadow: var(--xy-shadow-sm); }
+.btn-default { background: rgba(255,255,255,0.70); color: #0A84FF; border: 1px solid rgba(255,255,255,0.85); box-shadow: 0 8px 32px rgba(0,0,0,0.08); }
 .btn-success { background: rgba(48,209,88,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
 .btn-warning { background: rgba(255,159,10,0.85); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
 .btn-danger { color: #FF453A; background: rgba(255,69,58,0.15); border: 1px solid rgba(255,69,58,0.2); }
@@ -2310,7 +2415,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.55);
   color: #1c1c1e;
   font-size: 13px;
   outline: none;
@@ -2323,7 +2428,7 @@ onUnmounted(() => {
   padding: 8px 12px;
   border: 1px solid rgba(60,60,67,.12);
   border-radius: 8px;
-  background: var(--xy-surface);
+  background: rgba(255,255,255,0.55);
   color: #1c1c1e;
   font-size: 13px;
   outline: none;
@@ -2349,7 +2454,7 @@ onUnmounted(() => {
 }
 
 .kami-batch-actions__count {
-  color: var(--xy-status-muted);
+  color: #667085;
   font-size: 12px;
 }
 
@@ -2366,7 +2471,6 @@ onUnmounted(() => {
   cursor: not-allowed;
 }
 @media (max-width: 700px) {
-  .kami-mobile__header-top h1 { display: none; }
   .modal-overlay { padding: 10px; }
   .modal-container--wide { max-height: 92vh; }
   .related-goods__grid { grid-template-columns: 1fr; height: auto; min-height: 0; overflow-y: auto; }

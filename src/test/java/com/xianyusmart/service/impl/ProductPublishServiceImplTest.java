@@ -44,7 +44,8 @@ class ProductPublishServiceImplTest {
     void shouldRevalidateSchemaAndPublishGeneralProduct() {
         ProductPublishReqDTO request = request();
         PublishCapabilityCheckRespDTO schema = generalSchema();
-        when(probeService.check(7L, request.getTitle())).thenReturn(schema);
+        when(probeService.check(eq(7L), eq(request.getTitle()), eq(request.getDescription()),
+                any(List.class), any(List.class))).thenReturn(schema);
         when(accountService.getCookieByAccountId(7L)).thenReturn("_m_h5_tk=token_exp");
         when(apiCallUtils.callApiWithRetry(eq(7L), eq(PublishCapabilityProbeService.LOCATION_API), any(Map.class),
                 any(String.class), eq("1.0"), eq(null), eq(null)))
@@ -69,12 +70,62 @@ class ProductPublishServiceImplTest {
     }
 
     @Test
+    void shouldPublishEachSpecificationAsAPlatformSku() {
+        ProductPublishReqDTO request = request();
+        request.setPrice(null);
+        request.setQuantity(null);
+        request.setSkuPropertyName("套餐");
+        request.setSkuSpecs(List.of(sku("月卡", "2.50", 2), sku("年卡", "1.00", 1)));
+        when(probeService.check(eq(7L), eq(request.getTitle()), eq(request.getDescription()),
+                any(List.class), any(List.class))).thenReturn(generalSchema());
+        when(accountService.getCookieByAccountId(7L)).thenReturn("_m_h5_tk=token_exp");
+        when(apiCallUtils.callApiWithRetry(eq(7L), eq(PublishCapabilityProbeService.LOCATION_API), any(Map.class),
+                any(String.class), eq("1.0"), eq(null), eq(null)))
+                .thenReturn(new XianyuApiCallUtils.ApiCallResult(true,
+                        "{\"ret\":[\"SUCCESS\"],\"data\":{\"commonAddresses\":[{\"divisionId\":\"310115\",\"city\":\"上海\"}]}}",
+                        null, false));
+        when(apiCallUtils.callApiWithRetry(eq(7L), eq(ProductPublishServiceImpl.PUBLISH_API), any(Map.class),
+                any(String.class), eq("1.0"), eq(null), eq(null)))
+                .thenReturn(new XianyuApiCallUtils.ApiCallResult(true,
+                        "{\"ret\":[\"SUCCESS\"],\"data\":{\"itemId\":\"sku-1\"}}", null, false));
+
+        service.publish(request);
+
+        ArgumentCaptor<Map<String, Object>> payload = ArgumentCaptor.forClass(Map.class);
+        verify(apiCallUtils).callApiWithRetry(eq(7L), eq(ProductPublishServiceImpl.PUBLISH_API), payload.capture(),
+                any(String.class), eq("1.0"), eq(null), eq(null));
+        assertEquals("100", ((Map<?, ?>) payload.getValue().get("itemPriceDTO")).get("priceInCent"));
+        assertEquals("3", payload.getValue().get("quantity"));
+        List<?> skus = (List<?>) payload.getValue().get("itemSkuList");
+        assertEquals(2, skus.size());
+        Map<?, ?> firstSku = (Map<?, ?>) skus.get(0);
+        assertEquals("250", firstSku.get("priceInCent"));
+        assertEquals("2", firstSku.get("quantity"));
+        Map<?, ?> property = (Map<?, ?>) ((List<?>) firstSku.get("propertyList")).get(0);
+        assertEquals("套餐", property.get("propertyText"));
+        assertEquals("月卡", property.get("valueText"));
+    }
+
+    @Test
+    void shouldRejectDuplicateSpecificationBeforeAnyNetworkCall() {
+        ProductPublishReqDTO request = request();
+        request.setSkuPropertyName("套餐");
+        request.setSkuSpecs(List.of(sku("月卡", "1.00", 1), sku(" 月卡 ", "2.00", 1)));
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> service.publish(request));
+
+        assertTrue(exception.getMessage().contains("不能重复"));
+        verify(probeService, never()).check(any(), any());
+    }
+
+    @Test
     void shouldRejectSpecialCategoryBeforePublishApi() {
         ProductPublishReqDTO request = request();
         PublishCapabilityCheckRespDTO schema = generalSchema();
         schema.setSupportLevel("SPECIAL_ADAPTER");
         schema.setSupportLabel("需要专项适配");
-        when(probeService.check(7L, request.getTitle())).thenReturn(schema);
+        when(probeService.check(eq(7L), eq(request.getTitle()), eq(request.getDescription()),
+                any(List.class), any(List.class))).thenReturn(schema);
 
         BusinessException exception = assertThrows(BusinessException.class, () -> service.publish(request));
 
@@ -92,7 +143,8 @@ class ProductPublishServiceImplTest {
                 selection("service-type", "assist"),
                 selection("pricing", "unit")));
         PublishCapabilityCheckRespDTO schema = assistServiceSchema();
-        when(probeService.check(7L, request.getTitle())).thenReturn(schema);
+        when(probeService.check(eq(7L), eq(request.getTitle()), eq(request.getDescription()),
+                any(List.class), any(List.class))).thenReturn(schema);
         when(accountService.getCookieByAccountId(7L)).thenReturn("_m_h5_tk=token_exp");
         when(apiCallUtils.callApiWithRetry(eq(7L), eq(PublishCapabilityProbeService.LOCATION_API), any(Map.class),
                 any(String.class), eq("1.0"), eq(null), eq(null)))
@@ -123,7 +175,8 @@ class ProductPublishServiceImplTest {
         addressRequest.setLookupLatitude(31.2);
         addressRequest.setCustomPoiName("张江自提点");
         request.setAddress(addressRequest);
-        when(probeService.check(7L, request.getTitle())).thenReturn(generalSchema());
+        when(probeService.check(eq(7L), eq(request.getTitle()), eq(request.getDescription()),
+                any(List.class), any(List.class))).thenReturn(generalSchema());
         when(accountService.getCookieByAccountId(7L)).thenReturn("_m_h5_tk=token_exp");
         when(apiCallUtils.callApiWithRetry(eq(7L), eq(PublishCapabilityProbeService.LOCATION_API), any(Map.class),
                 any(String.class), eq("1.0"), eq(null), eq(null)))
@@ -154,6 +207,18 @@ class ProductPublishServiceImplTest {
 
         assertThrows(BusinessException.class, () -> service.publish(request));
         verify(probeService, never()).check(any(), any());
+    }
+
+    @Test
+    void shouldTreatMissingXianyuCookieAsBusinessConflict() {
+        when(accountService.getCookieByAccountId(7L)).thenReturn(" ");
+
+        BusinessException exception = assertThrows(BusinessException.class,
+                () -> service.listLocations(7L, null, null));
+
+        assertEquals(409, exception.getCode());
+        assertTrue(exception.getMessage().contains("Cookie"));
+        verify(apiCallUtils, never()).callApiWithRetry(any(), any(), any(), any(), any(), any(), any());
     }
 
     private ProductPublishReqDTO request() {
@@ -234,5 +299,13 @@ class ProductPublishServiceImplTest {
         selection.setPropertyId(propertyId);
         selection.setValueKey(valueKey);
         return selection;
+    }
+
+    private ProductPublishReqDTO.SkuSpec sku(String name, String price, int quantity) {
+        ProductPublishReqDTO.SkuSpec spec = new ProductPublishReqDTO.SkuSpec();
+        spec.setName(name);
+        spec.setPrice(new BigDecimal(price));
+        spec.setQuantity(quantity);
+        return spec;
     }
 }

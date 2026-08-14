@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/najiuwanan/xianyu-Plus/releases"><img src="https://img.shields.io/github/v/tag/najiuwanan/xianyu-Plus?label=稳定版本&color=2f81f7" alt="稳定版本"></a>
+  <a href="https://github.com/najiuwanan511/xianyu-Plus/releases"><img src="https://img.shields.io/github/v/tag/najiuwanan511/xianyu-Plus?label=稳定版本&color=2f81f7" alt="稳定版本"></a>
   <img src="https://img.shields.io/badge/Java-21-ED8B00" alt="Java 21">
   <img src="https://img.shields.io/badge/Vue-3-42b883" alt="Vue 3">
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED" alt="Docker Compose">
@@ -52,7 +52,7 @@ flowchart LR
 - GitHub 版本页只展示当前保留的正式版本记录，后台更新说明与发布版本保持一致。
 - 飞牛 OS 支持网页在线更新，宿主机代理负责备份、校验、重启与回滚，Docker 仍保持两个主要容器。
 
-查看完整更新记录：[Releases](https://github.com/najiuwanan/xianyu-Plus/releases) · [CHANGELOG](CHANGELOG.md)
+查看完整更新记录：[Releases](https://github.com/najiuwanan511/xianyu-Plus/releases) · [CHANGELOG](CHANGELOG.md)
 
 ## 核心能力
 
@@ -83,14 +83,24 @@ flowchart LR
 
 请先准备 Docker Engine（或 Docker Desktop）与 Docker Compose v2。
 
+一键安装：
+
 ```bash
-git clone https://github.com/najiuwanan/xianyu-Plus.git
+curl -fsSL https://raw.githubusercontent.com/najiuwanan511/xianyu-Plus/main/install-online.sh | bash
+```
+
+安装脚本会将项目下载到 `~/xianyu-plus` 并启动服务。若该目录已经存在，脚本会停止，不会覆盖已有文件。
+
+手动安装：
+
+```bash
+git clone https://github.com/najiuwanan511/xianyu-Plus.git
 cd xianyu-Plus
 chmod +x install.sh
 ./install.sh
 ```
 
-安装脚本会创建 `.env`、生成运行所需密钥、构建镜像并启动 MySQL 与应用。完成后访问：
+安装脚本会创建 `.env`、生成运行所需密钥、构建镜像并启动 MySQL 与应用。在使用 `systemd` 的飞牛 OS/Linux 宿主机上，一键安装还会自动启用网页在线更新代理。完成后访问：
 
 ```text
 http://你的设备 IP:12400
@@ -109,7 +119,7 @@ cd ~/xianyu-Plus
 
 ### 飞牛 OS 网页在线更新
 
-升级到 V2.2.5 或更高版本后，在项目目录执行一次：
+使用新版一键安装命令时，脚本会在支持 `systemd` 的宿主机上自动启用网页在线更新。已有部署若在版本详情中提示“在线更新代理未启用”，请在项目目录执行一次：
 
 ```bash
 sudo ./deploy/self-update/install-online-update.sh
