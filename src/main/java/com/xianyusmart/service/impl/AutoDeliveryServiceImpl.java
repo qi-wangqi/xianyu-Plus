@@ -24,6 +24,7 @@ import com.xianyusmart.entity.XianyuAccount;
 import com.xianyusmart.mapper.XianyuAccountMapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.xianyusmart.service.WebSocketService;
+import com.xianyusmart.service.ImageDimensionService;
 import com.xianyusmart.service.delivery.DeliveryContext;
 import com.xianyusmart.service.delivery.DeliveryStrategyResolver;
 import com.xianyusmart.service.delivery.DeliveryMessageTemplateRenderer;
@@ -60,6 +61,8 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
     /** A retry could duplicate text that has already reached the buyer. */
     public static final String PARTIAL_DELIVERY_REVIEW_PREFIX = "PARTIAL_DELIVERY_REVIEW: ";
     public static final String BUYER_VERIFICATION_PENDING_PREFIX = "BUYER_VERIFICATION_PENDING: ";
+    private static final long IMAGE_TO_TEXT_DELAY_MS = 1500L;
+    private static final long TEXT_TO_TEXT_DELAY_MS = 1000L;
     private final Set<String> activeManualRedeliveries = ConcurrentHashMap.newKeySet();
     
     @Autowired
@@ -89,6 +92,9 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
     @Lazy
     @Autowired
     private WebSocketService webSocketService;
+
+    @Autowired
+    private ImageDimensionService imageDimensionService;
     
     @Autowired
     private com.xianyusmart.service.SentMessageSaveService sentMessageSaveService;
@@ -521,10 +527,14 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
                 updateRecordState(record.getId(), -1, null, reason);
                 return com.xianyusmart.common.ResultObject.failed(reason);
             }
+            pauseBeforeDeliveryText(false, imageResult.configured());
 
             List<String> messages = messageTemplateRenderer.splitMessages(content);
             int sentCount = 0;
             for (String message : messages) {
+                if (sentCount > 0) {
+                    pauseBetweenDeliveryTexts(false);
+                }
                 String messageBlacklistReason = blacklistService.blockedMessage(accountId, verifiedBuyerId);
                 if (messageBlacklistReason != null || !webSocketService.sendMessage(accountId, cid, toId, message)) {
                     if (cardDelivery) {
@@ -776,6 +786,7 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
                     emailNotifyService.sendAutoDeliveryFailEmail(null, xyGoodsId, orderId, failReason);
                     return;
                 }
+                pauseBeforeDeliveryText(needHumanLikeDelay, imageResult.configured());
 
                 List<String> messages = messageTemplateRenderer.splitMessages(content);
                 int sentInThisDelivery = 0;
@@ -785,6 +796,8 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
                         HumanLikeDelayUtils.mediumDelay();
                         HumanLikeDelayUtils.thinkingDelay();
                         HumanLikeDelayUtils.typingDelay(message.length());
+                    } else if (sentInThisDelivery > 0) {
+                        pauseBetweenDeliveryTexts(false);
                     }
 
                     cardDeliveryAttempted = cardDelivery;
@@ -929,7 +942,9 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
                         try { Thread.sleep(500); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
                     }
                 }
-                boolean imgSuccess = webSocketService.sendImageMessage(accountId, cid, toId, url, 800, 800);
+                ImageDimensionService.ImageDimensions dimensions = imageDimensionService.resolve(url);
+                boolean imgSuccess = webSocketService.sendImageMessage(
+                        accountId, cid, toId, url, dimensions.width(), dimensions.height());
                 if (imgSuccess) {
                     sent++;
                     log.info("【账号{}】自动发货图片[{}/{}]发送成功: xyGoodsId={}", accountId, i + 1, imageUrls.length, xyGoodsId);
@@ -948,6 +963,36 @@ public class AutoDeliveryServiceImpl implements AutoDeliveryService {
 
     private record ImageDeliveryResult(int configured, int sent, int failed) {
         boolean success() { return failed == 0 && sent == configured; }
+    }
+
+    /** Give the platform time to commit an image message before sending the card text. */
+    private void pauseBeforeDeliveryText(boolean needHumanLikeDelay, int configuredImageCount) {
+        if (configuredImageCount == 0) {
+            return;
+        }
+        if (needHumanLikeDelay) {
+            HumanLikeDelayUtils.thinkingDelay();
+            return;
+        }
+        try {
+            Thread.sleep(IMAGE_TO_TEXT_DELAY_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("图片与卡密消息之间的发送间隔被中断", e);
+        }
+    }
+
+    /** Keep explicitly separated text messages distinct on the buyer's chat timeline. */
+    private void pauseBetweenDeliveryTexts(boolean needHumanLikeDelay) {
+        if (needHumanLikeDelay) {
+            return;
+        }
+        try {
+            Thread.sleep(TEXT_TO_TEXT_DELAY_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("分段发货消息之间的发送间隔被中断", e);
+        }
     }
 
     private void notifyNewOrderAfterDelivery(Long accountId, Long recordId, String content) {
